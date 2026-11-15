@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hr_project/core/errors/app_exception.dart';
+import 'package:hr_project/core/errors/permission_denied_exception.dart';
 import 'package:hr_project/presentation/main_layout/section/employees/data/model/department.dart';
 import 'package:hr_project/presentation/main_layout/section/employees/data/model/employee.dart';
 import 'package:hr_project/presentation/main_layout/section/employees/domain/use_case/employees_use_case.dart';
@@ -48,6 +49,10 @@ class EmployeesCubit extends Cubit<EmployeesState> {
           canViewSalary: canSalary,
         ),
       );
+    } on PermissionDeniedException {
+      // مفيش صلاحية عرض: الشاشة كلها تتبدل برسالة المنع
+      _data = null;
+      if (!isClosed) emit(const EmployeesForbidden());
     } catch (e) {
       if (!isClosed) emit(EmployeesFailure(_errorMessage(e)));
     }
@@ -80,6 +85,9 @@ class EmployeesCubit extends Cubit<EmployeesState> {
           page: page,
         ),
       );
+    } on PermissionDeniedException {
+      _data = null;
+      if (!isClosed) emit(const EmployeesForbidden());
     } catch (e) {
       if (!isClosed) emit(EmployeesFailure(_errorMessage(e)));
     }
@@ -139,6 +147,7 @@ class EmployeesCubit extends Cubit<EmployeesState> {
       );
       if (!isClosed) emit(EmployeesActionSuccess(successMessage));
     } catch (e) {
+      // رفض في إضافة/تعديل/حذف: رسالة فقط، والشاشة تفضل ظاهرة
       _emitLoaded(current.copyWith(isSaving: false));
       if (!isClosed) emit(EmployeesFailure(_errorMessage(e)));
     }
@@ -161,6 +170,10 @@ final class EmployeesInitial extends EmployeesState {
 
 final class EmployeesLoading extends EmployeesState {
   const EmployeesLoading();
+}
+
+final class EmployeesForbidden extends EmployeesState {
+  const EmployeesForbidden();
 }
 
 final class EmployeesLoaded extends EmployeesState {

@@ -1,7 +1,7 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hr_project/core/resources/colors/color_manger.dart';
+import 'package:hr_project/core/resources/widgets/forbidden.dart';
 import 'package:hr_project/core/resources/widgets/toast.dart';
 import 'package:hr_project/presentation/main_layout/section/employees/data/model/employee.dart';
 import 'package:hr_project/presentation/main_layout/section/employees/presentaion/view/section/content.dart';
@@ -54,8 +54,6 @@ class _EmployeesViewState extends State<_EmployeesView> {
 
   bool get _canSalary => _cubit.data?.canViewSalary ?? false;
 
-
-
   String? _getBirthDateFromNationalId(String nationalId) {
     if (nationalId.length != 14) return null;
 
@@ -81,9 +79,7 @@ class _EmployeesViewState extends State<_EmployeesView> {
 
     final date = DateTime(year, month, day);
 
-    if (date.year != year ||
-        date.month != month ||
-        date.day != day) {
+    if (date.year != year || date.month != month || date.day != day) {
       return null;
     }
 
@@ -91,7 +87,6 @@ class _EmployeesViewState extends State<_EmployeesView> {
         '${day.toString().padLeft(2, '0')}/'
         '$year';
   }
-
 
   String? _getGenderFromNationalId(String nationalId) {
     if (nationalId.length != 14) return null;
@@ -104,7 +99,6 @@ class _EmployeesViewState extends State<_EmployeesView> {
 
     return genderDigit.isOdd ? 'ذكر' : 'أنثى';
   }
-
 
   void _onNationalIdChanged() {
     final nationalId = _nationalIdCtrl.text.trim();
@@ -128,7 +122,6 @@ class _EmployeesViewState extends State<_EmployeesView> {
     }
   }
 
-
   @override
   void initState() {
     super.initState();
@@ -137,7 +130,6 @@ class _EmployeesViewState extends State<_EmployeesView> {
 
     _nationalIdCtrl.addListener(_onNationalIdChanged);
   }
-
 
   @override
   void dispose() {
@@ -161,8 +153,6 @@ class _EmployeesViewState extends State<_EmployeesView> {
     super.dispose();
   }
 
-
-
   String? _departmentId(String? name) {
     final deps = _cubit.data?.departments ?? const [];
 
@@ -173,7 +163,6 @@ class _EmployeesViewState extends State<_EmployeesView> {
     return null;
   }
 
-
   Employee _fromForm({String? id}) => Employee(
     id: id,
     name: _nameCtrl.text.trim(),
@@ -182,7 +171,7 @@ class _EmployeesViewState extends State<_EmployeesView> {
     nationality: _nationalityCtrl.text.trim(),
     nationalId: _nationalIdCtrl.text.trim(),
     gender: _gender,
-    birthDate:_birthDateCtrl.text.toDb,
+    birthDate: _birthDateCtrl.text.toDb,
     departmentId: _departmentId(_department),
     department: _department,
     salary: _canSalary ? _salaryCtrl.text.trim() : null,
@@ -190,7 +179,6 @@ class _EmployeesViewState extends State<_EmployeesView> {
     checkIn: _checkInCtrl.text,
     checkOut: _checkOutCtrl.text,
   );
-
 
   void _fillForm(Employee e) {
     _nationalIdCtrl.removeListener(_onNationalIdChanged);
@@ -211,7 +199,6 @@ class _EmployeesViewState extends State<_EmployeesView> {
 
     _nationalIdCtrl.addListener(_onNationalIdChanged);
   }
-
 
   void _clearForm() {
     _nationalIdCtrl.removeListener(_onNationalIdChanged);
@@ -245,8 +232,6 @@ class _EmployeesViewState extends State<_EmployeesView> {
     _formKey.currentState?.reset();
   }
 
-
-
   bool _formIsValid() {
     if (!_formKey.currentState!.validate()) return false;
 
@@ -275,7 +260,6 @@ class _EmployeesViewState extends State<_EmployeesView> {
     _cubit.addEmployee(_fromForm());
   }
 
-
   void _update() {
     if (_selectedId == null || !_formIsValid()) return;
 
@@ -283,7 +267,6 @@ class _EmployeesViewState extends State<_EmployeesView> {
 
     _cubit.updateEmployee(_fromForm(id: _selectedId));
   }
-
 
   Future<void> _delete(Employee e) async {
     final id = e.id;
@@ -328,7 +311,6 @@ class _EmployeesViewState extends State<_EmployeesView> {
     _cubit.deleteEmployee(id);
   }
 
-
   void _startEdit(Employee e) {
     setState(() {
       _fillForm(e);
@@ -336,18 +318,18 @@ class _EmployeesViewState extends State<_EmployeesView> {
     });
   }
 
+
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<EmployeesCubit, EmployeesState>(
       listenWhen: (p, c) =>
       c is EmployeesActionSuccess || c is EmployeesFailure,
-
       buildWhen: (p, c) =>
       c is EmployeesLoading ||
           c is EmployeesLoaded ||
+          c is EmployeesForbidden ||
           (c is EmployeesFailure &&
               context.read<EmployeesCubit>().data == null),
-
       listener: (context, state) {
         if (state is EmployeesActionSuccess) {
           toast(state.message, context: context);
@@ -363,8 +345,9 @@ class _EmployeesViewState extends State<_EmployeesView> {
           _clearOnSuccess = false;
         }
       },
-
       builder: (context, state) {
+        if (state is EmployeesForbidden) return Forbidden(message: "ليس لديك صلاحية الوصول إلى الموظفين");
+
         if (state is EmployeesLoaded) return _content(state);
 
         if (state is EmployeesFailure) {
@@ -383,26 +366,20 @@ class _EmployeesViewState extends State<_EmployeesView> {
     );
   }
 
-
   Widget _content(EmployeesLoaded state) {
-    final departmentNames = state.departments
-        .map((department) => department.name)
-        .toList();
+    final departmentNames =
+    state.departments.map((department) => department.name).toList();
 
-    if (_department != null &&
-        !departmentNames.contains(_department)) {
+    if (_department != null && !departmentNames.contains(_department)) {
       _department = null;
     }
 
-    _department ??= departmentNames.isEmpty
-        ? null
-        : departmentNames.first;
+    _department ??= departmentNames.isEmpty ? null : departmentNames.first;
 
     final isEditing = _selectedId != null;
 
     return EmployeesContent(
       formKey: _formKey,
-
       nameCtrl: _nameCtrl,
       phoneCtrl: _phoneCtrl,
       addressCtrl: _addressCtrl,
@@ -453,4 +430,5 @@ class _EmployeesViewState extends State<_EmployeesView> {
       onEdit: _startEdit,
       onDelete: _delete,
     );
-  }}
+  }
+}

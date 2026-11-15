@@ -1,7 +1,7 @@
-
 import 'package:flutter/foundation.dart';
 import 'package:hr_project/core/errors/app_exception.dart';
 import 'package:hr_project/core/errors/map_error.dart';
+import 'package:hr_project/core/errors/permission_denied_exception.dart';
 import 'package:hr_project/presentation/main_layout/section/employees/data/data_source/employees_remote_data_source.dart';
 import 'package:hr_project/presentation/main_layout/section/employees/data/model/department.dart';
 import 'package:hr_project/presentation/main_layout/section/employees/data/model/employee.dart';
@@ -12,10 +12,30 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 class EmployeesSupabaseDataSource implements EmployeesRemoteDataSource {
   final SupabaseClient _supabase = Supabase.instance.client;
 
+  static const _screen = 'employees';
+
   static const _select =
       'id, full_name, address, phone, gender, nationality, birth_date, '
       'national_id, hire_date, check_in_time, check_out_time, department_id, '
       'departments(id, name)';
+
+  Future<bool> _can(String action) async {
+    final res = await _supabase.rpc(
+      'has_permission',
+      params: {'p_screen': _screen, 'p_action': action},
+    );
+    return res == true;
+  }
+
+  Never _fail(Object e) {
+    if (e is PermissionDeniedException) throw e;
+    if (e is PostgrestException && e.code == '42501') {
+      throw const PermissionDeniedException(
+        'ليس لديك صلاحية لتنفيذ هذه العملية',
+      );
+    }
+    throw map(e);
+  }
 
   @override
   Future<PagedEmployees> getEmployees({
@@ -25,6 +45,12 @@ class EmployeesSupabaseDataSource implements EmployeesRemoteDataSource {
     int pageSize = 20,
   }) async {
     try {
+      if (!await _can('view')) {
+        throw const PermissionDeniedException(
+          'ليس لديك صلاحية عرض الموظفين',
+        );
+      }
+
       var query = _supabase.from('employees').select(_select);
 
       if (departmentId != null) {
@@ -50,7 +76,7 @@ class EmployeesSupabaseDataSource implements EmployeesRemoteDataSource {
         total: res.count,
       );
     } catch (e) {
-      throw map(e);
+      _fail(e);
     }
   }
 
@@ -63,7 +89,7 @@ class EmployeesSupabaseDataSource implements EmployeesRemoteDataSource {
           .order('name');
       return rows.map<Department>(Department.fromJson).toList();
     } catch (e) {
-      throw map(e);
+      _fail(e);
     }
   }
 
@@ -77,7 +103,7 @@ class EmployeesSupabaseDataSource implements EmployeesRemoteDataSource {
           .single();
       return (await _withSalaries([Employee.fromJson(row)])).first;
     } catch (e) {
-      throw map(e);
+      _fail(e);
     }
   }
 
@@ -92,7 +118,7 @@ class EmployeesSupabaseDataSource implements EmployeesRemoteDataSource {
           .single();
       return (await _withSalaries([Employee.fromJson(row)])).first;
     } catch (e) {
-      throw map(e);
+      _fail(e);
     }
   }
 
@@ -102,10 +128,12 @@ class EmployeesSupabaseDataSource implements EmployeesRemoteDataSource {
       final deleted =
       await _supabase.from('employees').delete().eq('id', id).select('id');
       if (deleted.isEmpty) {
-        throw const AppException('تعذر الحذف: السجل غير موجود أو ليس لديك صلاحية');
+        throw const AppException(
+          'تعذر الحذف: السجل غير موجود أو ليس لديك صلاحية',
+        );
       }
     } catch (e) {
-      throw map(e);
+      _fail(e);
     }
   }
 
@@ -131,12 +159,11 @@ class EmployeesSupabaseDataSource implements EmployeesRemoteDataSource {
       params: {'p_ids': ids},
     ) as List<dynamic>;
 
-    final map = {
+    final salaries = {
       for (final r in rows)
         (r as Map<String, dynamic>)['id'] as String:
         (r['salary'] as num).toString(),
     };
-    return [for (final e in list) e.copyWith(salary: map[e.id])];
+    return [for (final e in list) e.copyWith(salary: salaries[e.id])];
   }
-
 }
