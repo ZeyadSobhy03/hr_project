@@ -81,7 +81,6 @@ class _EmployeesViewState extends State<_EmployeesView> {
 
     final date = DateTime(year, month, day);
 
-    // Validate date
     if (date.year != year ||
         date.month != month ||
         date.day != day) {
@@ -101,7 +100,6 @@ class _EmployeesViewState extends State<_EmployeesView> {
       return null;
     }
 
-    // رقم 13 هو المسؤول عن تحديد النوع
     final genderDigit = int.parse(nationalId[12]);
 
     return genderDigit.isOdd ? 'ذكر' : 'أنثى';

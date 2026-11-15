@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -5,6 +7,7 @@ import 'package:hr_project/core/resources/colors/color_manger.dart';
 import 'package:hr_project/core/resources/routes/route_manger.dart';
 import 'package:hr_project/core/resources/style/style_manger.dart';
 import 'package:hr_project/core/resources/widgets/custom_button.dart';
+import 'package:hr_project/core/resources/widgets/custom_snack_bar.dart';
 import 'package:hr_project/core/resources/widgets/custom_text_formed_field.dart';
 import 'package:hr_project/presentation/auth/presentation/view/section/logo.dart';
 
@@ -52,13 +55,29 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    bool isWindows = Platform.isWindows;
+    debugPrint('isWindows: $isWindows');
     return BlocConsumer<AuthCubit, AuthState>(
       listener: (context, state) {
         if (state is AuthLoginSuccess) {
-          _showToast('تم تسجيل الدخول بنجاح');
+          isWindows
+              ? CustomSnackBar.show(
+                  context: context,
+
+                  message: 'تم تسجيل الدخول بنجاح',
+
+                  backgroundColor: ColorManger.primary,
+                )
+              : _showToast('تم تسجيل الدخول بنجاح');
           Navigator.pushReplacementNamed(context, RouteManger.mainLayoutScreen);
         } else if (state is AuthFailure) {
-          _showToast(state.message, isError: true);
+          isWindows
+              ? CustomSnackBar.show(
+                  context: context,
+                  message: state.message,
+                  backgroundColor: ColorManger.error,
+                )
+              : _showToast(state.message, isError: true);
         }
       },
       builder: (context, state) {

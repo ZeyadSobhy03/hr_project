@@ -193,7 +193,6 @@ class _UsersPermissionsState extends State<UsersPermissions> {
       listenWhen: (previous, current) =>
           current.notice != null && current.notice != previous.notice,
       listener: (context, state) {
-        debugPrint('UsersPermissionsCubit state changed: ${state.notice}');
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(state.notice!),

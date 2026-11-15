@@ -1,7 +1,10 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hr_project/core/resources/colors/color_manger.dart';
 import 'package:hr_project/core/resources/widgets/custom_button.dart';
+import 'package:hr_project/core/resources/widgets/custom_snack_bar.dart';
 import 'package:hr_project/presentation/main_layout/section/attendance/data/model/attendance_models.dart';
 import 'package:hr_project/presentation/main_layout/section/attendance/presentation/view/helpers/attendance_dialogs.dart';
 import 'package:hr_project/presentation/main_layout/section/attendance/presentation/view/helpers/attendance_io_flow.dart';
@@ -44,7 +47,13 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
   Future<void> _export(DailyAttendanceState state, {required bool pdf}) async {
     if (_busy) return;
     if (state.total == 0) {
-      AttendanceToastHelper.show('لا توجد بيانات للتصدير', isError: true);
+      Platform.isWindows
+          ? CustomSnackBar.show(
+              context: context,
+              message: "لا توجد بيانات للتصدير",
+              backgroundColor: ColorManger.error,
+            )
+          : AttendanceToastHelper.show('لا توجد بيانات للتصدير', isError: true);
       return;
     }
     setState(() => _busy = true);
@@ -75,7 +84,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
       context,
       title: 'تسجيل الكل حاضر',
       message:
-      'سيتم تسجيل كل الغايبين في هذه الصفحة حاضرين '
+          'سيتم تسجيل كل الغايبين في هذه الصفحة حاضرين '
           'بمواعيدهم الافتراضية. متابعة؟',
       confirmText: 'تأكيد',
     );
@@ -95,11 +104,18 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
 
   @override
   Widget build(BuildContext context) {
+    bool isWindows = Platform.isWindows;
     return BlocConsumer<DailyAttendanceCubit, DailyAttendanceState>(
       listenWhen: (p, c) => c.notice != null && !identical(p.notice, c.notice),
       listener: (context, state) {
         final n = state.notice!;
-        AttendanceToastHelper.show(n.message, isError: n.isError);
+        isWindows
+            ? CustomSnackBar.show(
+                context: context,
+                message: n.message,
+                backgroundColor: ColorManger.error,
+              )
+            : AttendanceToastHelper.show(n.message, isError: n.isError);
       },
       builder: (context, state) {
         return LayoutBuilder(
@@ -152,10 +168,10 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
   }
 
   Widget _buildBody(
-      DailyAttendanceState state,
-      bool isMobile,
-      double availableWidth,
-      ) {
+    DailyAttendanceState state,
+    bool isMobile,
+    double availableWidth,
+  ) {
     switch (state.status) {
       case LoadStatus.loading:
         return const Padding(
@@ -175,7 +191,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
           ),
         );
       default:
-      // الجدول نفسه بيتحول لكروت على الموبايل.
+        // الجدول نفسه بيتحول لكروت على الموبايل.
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
