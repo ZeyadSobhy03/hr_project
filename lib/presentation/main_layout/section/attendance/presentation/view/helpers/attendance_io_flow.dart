@@ -33,10 +33,16 @@ abstract final class AttendanceIoFlow {
       DailyAttendanceCubit cubit,
       ) async {
     try {
+      debugPrint('IMPORT: Started');
+
       final files = await FilePicker.pickFiles(
         type: FileType.custom,
         allowedExtensions: ['xlsx'],
       );
+
+
+      debugPrint('IMPORT: FilePicker returned');
+      debugPrint('IMPORT: Files = ${files.length}');
       if (files.isEmpty) return;
 
       final parsed = await _parse(files.first);

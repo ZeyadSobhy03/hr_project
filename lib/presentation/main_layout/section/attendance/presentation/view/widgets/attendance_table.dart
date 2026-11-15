@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hr_project/core/resources/colors/color_manger.dart';
 import 'package:hr_project/presentation/main_layout/section/attendance/data/model/attendance_models.dart';
+import 'package:hr_project/presentation/main_layout/section/attendance/presentation/view/widgets/extra_controls.dart';
 
 class DailyAttendanceTable extends StatelessWidget {
   const DailyAttendanceTable({
@@ -59,7 +60,6 @@ class DailyAttendanceTable extends StatelessWidget {
       );
     });
   }
-
 
   Widget _mobileList() {
     if (rows.isEmpty) {
@@ -132,7 +132,8 @@ class DailyAttendanceTable extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: _timeBox('الانصراف', r, r.checkOut, r.scheduledOut, false),
+                child:
+                _timeBox('الانصراف', r, r.checkOut, r.scheduledOut, false),
               ),
             ],
           ),
@@ -150,7 +151,7 @@ class DailyAttendanceTable extends StatelessWidget {
       String scheduled,
       bool isIn,
       ) {
-    final present = r.status == DayStatus.present;
+    final present = r.hasRecord;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -191,39 +192,44 @@ class DailyAttendanceTable extends StatelessWidget {
       case DayStatus.present:
       case DayStatus.absent:
         return SizedBox(width: double.infinity, child: _segmented(r));
+      case DayStatus.extra:
+        return Center(child: ExtraControls(r: r, style: _style, onAbsent: onAbsent));
+      case DayStatus.weeklyOff:
+      case DayStatus.holiday:
+        return Center(child: _offControls(r));
       default:
         return Center(child: _statusText(r));
     }
   }
 
-
   Widget _row(DailyAttendanceRow r, int n) {
-    final present = r.status == DayStatus.present;
+    final present = r.hasRecord;
 
     Widget text(int i, String t) =>
         Expanded(flex: _columns[i].$2, child: Text(t, style: _style));
 
-    Widget timeCell(int i, String? value, String scheduled, bool isIn) => Expanded(
-      flex: _columns[i].$2,
-      child: present
-          ? Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: InkWell(
-          onTap: () => onEditTime(r, isIn),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Text(
-              value ?? 'لم يسجل',
-              style: _style.copyWith(
-                color: ColorManger.primary,
-                decoration: TextDecoration.underline,
+    Widget timeCell(int i, String? value, String scheduled, bool isIn) =>
+        Expanded(
+          flex: _columns[i].$2,
+          child: present
+              ? Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: InkWell(
+              onTap: () => onEditTime(r, isIn),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Text(
+                  value ?? 'لم يسجل',
+                  style: _style.copyWith(
+                    color: ColorManger.primary,
+                    decoration: TextDecoration.underline,
+                  ),
+                ),
               ),
             ),
-          ),
-        ),
-      )
-          : Text(scheduled, style: _style),
-    );
+          )
+              : Text(scheduled, style: _style),
+        );
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -262,6 +268,55 @@ class DailyAttendanceTable extends StatelessWidget {
     );
   }
 
+  Widget _extraControls(DailyAttendanceRow r) {
+    return Wrap(
+      spacing: 8,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          decoration: BoxDecoration(
+            color: ColorManger.primary.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Text(
+            'يوم إضافي',
+            style: _style.copyWith(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: ColorManger.primary.withValues(alpha: 200),
+            ),
+          ),
+        ),
+        TextButton(
+          onPressed: () => onAbsent(r),
+          child:  Text('إلغاء' ,style: TextStyle(
+            color: ColorManger.primary,
+
+          ),),
+        ),
+      ],
+    );
+  }
+
+  Widget _offControls(DailyAttendanceRow r) {
+    return Wrap(
+      spacing: 8,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        _statusText(r),
+        OutlinedButton(
+          style: OutlinedButton.styleFrom(
+            foregroundColor: ColorManger.primary,
+            side: const BorderSide(color: ColorManger.primary),
+          ),
+          onPressed: () => onPresent(r),
+          child: const Text('حضور إضافي'),
+        ),
+      ],
+    );
+  }
+
   Widget _statusText(DailyAttendanceRow r) {
     switch (r.status) {
       case DayStatus.weeklyOff:
@@ -282,6 +337,17 @@ class DailyAttendanceTable extends StatelessWidget {
         return Align(
           alignment: AlignmentDirectional.centerStart,
           child: _segmented(r),
+        );
+      case DayStatus.extra:
+        return Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: _extraControls(r),
+        );
+      case DayStatus.weeklyOff:
+      case DayStatus.holiday:
+        return Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: _offControls(r),
         );
       default:
         return _statusText(r);

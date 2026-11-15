@@ -20,6 +20,8 @@ class SalaryExportService {
     'ساعات الإضافي',
     'ساعات التأخير',
     'قيمة الإضافي',
+    'أيام إضافية',
+    'قيمة الأيام الإضافية',
     'إجمالي الخصم',
     'صافي الراتب',
   ];
@@ -38,6 +40,8 @@ class SalaryExportService {
         _amount(r.overtimeHours),
         _amount(r.deductionHours),
         _amount(r.totalOvertime),
+        '${r.extraDays}',
+        _amount(r.extraDaysAmount),
         _amount(r.totalDeduction),
         _amount(r.netSalary),
       ],
@@ -71,13 +75,15 @@ class SalaryExportService {
         DoubleCellValue(r.overtimeHours.toDouble()),
         DoubleCellValue(r.deductionHours.toDouble()),
         DoubleCellValue(r.totalOvertime.toDouble()),
+        IntCellValue(r.extraDays),
+        DoubleCellValue(r.extraDaysAmount.toDouble()),
         DoubleCellValue(r.totalDeduction.toDouble()),
         DoubleCellValue(r.netSalary.toDouble()),
       ]);
     }
     sheet.appendRow([
       TextCellValue('الإجمالي'),
-      for (var i = 0; i < 8; i++) TextCellValue(''),
+      for (var i = 0; i < _headers.length - 2; i++) TextCellValue(''),
       DoubleCellValue(_totalNet(records).toDouble()),
     ]);
 
@@ -132,13 +138,13 @@ class SalaryExportService {
           pw.TableHelper.fromTextArray(
             headers: _headers,
             data: _table(records),
-            headerStyle: pw.TextStyle(font: bold, fontSize: 9),
-            cellStyle: const pw.TextStyle(fontSize: 9),
+            headerStyle: pw.TextStyle(font: bold, fontSize: 8),
+            cellStyle: const pw.TextStyle(fontSize: 8),
             headerDecoration: const pw.BoxDecoration(color: PdfColors.grey300),
             cellAlignment: pw.Alignment.center,
             cellPadding: const pw.EdgeInsets.symmetric(
               vertical: 4,
-              horizontal: 3,
+              horizontal: 2,
             ),
           ),
           pw.SizedBox(height: 12),

@@ -135,6 +135,8 @@ class _SalaryReportsState extends State<SalaryReports> {
               _detail('ساعات الإضافي', amount(record.overtimeHours)),
               _detail('ساعات التأخير', amount(record.deductionHours)),
               _detail('قيمة الإضافي', amount(record.totalOvertime)),
+              _detail('أيام إضافية (إجازة)', '${record.extraDays}'),
+              _detail('قيمة الأيام الإضافية', amount(record.extraDaysAmount)),
               _detail('إجمالي الخصم', amount(record.totalDeduction)),
               const Divider(height: 24),
               _detail('صافي الراتب', amount(record.netSalary), bold: true),

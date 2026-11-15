@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hr_project/core/resources/colors/color_manger.dart';
 import 'package:hr_project/core/resources/widgets/custom_button.dart';
 import 'package:hr_project/core/resources/widgets/custom_snack_bar.dart';
+import 'package:hr_project/core/resources/widgets/forbidden.dart';
 import 'package:hr_project/presentation/main_layout/section/attendance/data/model/attendance_models.dart';
 import 'package:hr_project/presentation/main_layout/section/attendance/presentation/view/helpers/attendance_dialogs.dart';
 import 'package:hr_project/presentation/main_layout/section/attendance/presentation/view/helpers/attendance_io_flow.dart';
@@ -45,14 +46,16 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
   }
 
   Future<void> _export(DailyAttendanceState state, {required bool pdf}) async {
+    debugPrint('Exporting ${pdf ? 'PDF' : 'Excel'}...');
+    debugPrint(state.notice?.message);
     if (_busy) return;
     if (state.total == 0) {
       Platform.isWindows
           ? CustomSnackBar.show(
-              context: context,
-              message: "لا توجد بيانات للتصدير",
-              backgroundColor: ColorManger.error,
-            )
+        context: context,
+        message: "لا توجد بيانات للتصدير",
+        backgroundColor: ColorManger.error,
+      )
           : AttendanceToastHelper.show('لا توجد بيانات للتصدير', isError: true);
       return;
     }
@@ -84,7 +87,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
       context,
       title: 'تسجيل الكل حاضر',
       message:
-          'سيتم تسجيل كل الغايبين في هذه الصفحة حاضرين '
+      'سيتم تسجيل كل الغايبين في هذه الصفحة حاضرين '
           'بمواعيدهم الافتراضية. متابعة؟',
       confirmText: 'تأكيد',
     );
@@ -92,15 +95,20 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
   }
 
   Future<void> _markAbsent(DailyAttendanceRow r) async {
+    final isExtra = r.status == DayStatus.extra;
     final ok = await AttendanceDialogs.confirm(
       context,
-      title: 'تسجيل غياب',
-      message: 'سيتم حذف سجل حضور ${r.employeeName} لهذا اليوم. متابعة؟',
+      title: isExtra ? 'إلغاء الحضور الإضافي' : 'تسجيل غياب',
+      message: isExtra
+          ? 'سيتم حذف سجل الحضور الإضافي لـ ${r.employeeName}. متابعة؟'
+          : 'سيتم حذف سجل حضور ${r.employeeName} لهذا اليوم. متابعة؟',
       confirmText: 'حذف',
       danger: true,
     );
     if (ok && mounted) _cubit.markAbsent(r);
   }
+
+
 
   @override
   Widget build(BuildContext context) {
@@ -111,10 +119,11 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
         final n = state.notice!;
         isWindows
             ? CustomSnackBar.show(
-                context: context,
-                message: n.message,
-                backgroundColor: ColorManger.error,
-              )
+          context: context,
+          message: n.message,
+          backgroundColor:
+          n.isError ? ColorManger.error : ColorManger.primary,
+        )
             : AttendanceToastHelper.show(n.message, isError: n.isError);
       },
       builder: (context, state) {
@@ -130,7 +139,11 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
                 borderRadius: BorderRadius.circular(isMobile ? 10 : 12),
                 border: Border.all(color: ColorManger.cardBorder),
               ),
-              child: Column(
+              child: state.forbidden
+                  ? Forbidden(
+                message: 'ليس لديك صلاحية عرض الحضور',
+              )
+                  : Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -141,7 +154,8 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
                     isSaving: state.isSaving,
                     canMarkAll: state.status == LoadStatus.ready,
                     onPickDate: () => _pickDate(state.date),
-                    onFilterChanged: (f) => _cubit.applyFilters(filter: f),
+                    onFilterChanged: (f) =>
+                        _cubit.applyFilters(filter: f),
                     onSearch: () =>
                         _cubit.applyFilters(search: _searchCtrl.text),
                     onMarkAll: _markAllPresent,
@@ -168,10 +182,10 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
   }
 
   Widget _buildBody(
-    DailyAttendanceState state,
-    bool isMobile,
-    double availableWidth,
-  ) {
+      DailyAttendanceState state,
+      bool isMobile,
+      double availableWidth,
+      ) {
     switch (state.status) {
       case LoadStatus.loading:
         return const Padding(
@@ -191,7 +205,6 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
           ),
         );
       default:
-        // الجدول نفسه بيتحول لكروت على الموبايل.
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

@@ -137,6 +137,15 @@ class SalaryMobileCard extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           pairRow(
+            detailItem('أيام إضافية', '${r.extraDays}'),
+            detailItem(
+              'قيمة الأيام الإضافية',
+              fmtNum(r.extraDaysAmount),
+              color: kSalaryGreen,
+            ),
+          ),
+          const SizedBox(height: 12),
+          pairRow(
             detailItem(
               kSalaryColumns[8].$1,
               fmtNum(r.totalDeduction),
@@ -179,7 +188,6 @@ class SalaryMobileCard extends StatelessWidget {
 
           const SizedBox(height: 12),
 
-          // ---- Action ----
           SizedBox(
             width: double.infinity,
             child: CustomButton(

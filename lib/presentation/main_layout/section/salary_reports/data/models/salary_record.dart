@@ -11,6 +11,8 @@ class SalaryRecord {
     required this.totalOvertime,
     required this.totalDeduction,
     required this.netSalary,
+    this.extraDays = 0,
+    this.extraDaysAmount = 0,
   });
 
   final String employeeId;
@@ -24,6 +26,8 @@ class SalaryRecord {
   final num totalOvertime;
   final num totalDeduction;
   final num netSalary;
+  final int extraDays;
+  final num extraDaysAmount;
 
   factory SalaryRecord.fromJson(Map<String, dynamic> json) => SalaryRecord(
     employeeId: json['employee_id'] as String,
@@ -36,6 +40,8 @@ class SalaryRecord {
     deductionHours: (json['late_hours'] as num?) ?? 0,
     totalOvertime: (json['overtime_amount'] as num?) ?? 0,
     totalDeduction: (json['deduction_amount'] as num?) ?? 0,
+    extraDays: (json['extra_days'] as num?)?.toInt() ?? 0,
+    extraDaysAmount: (json['extra_days_amount'] as num?) ?? 0,
     netSalary: (json['net_salary'] as num?) ?? 0,
   );
 }

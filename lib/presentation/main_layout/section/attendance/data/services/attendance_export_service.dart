@@ -22,6 +22,7 @@ class AttendanceExportService {
 
   static String _statusText(DayStatus s) => switch (s) {
     DayStatus.present => 'حاضر',
+    DayStatus.extra => 'حضور إضافي',
     DayStatus.absent => 'غائب',
     DayStatus.weeklyOff => 'إجازة أسبوعية',
     DayStatus.holiday => 'إجازة رسمية',
@@ -45,7 +46,6 @@ class AttendanceExportService {
       '${d.year}-${d.month.toString().padLeft(2, '0')}-'
           '${d.day.toString().padLeft(2, '0')}';
 
-  // ------------------------------------------------------------ Excel
   static Future<void> exportExcel({
     required List<DailyAttendanceRow> rows,
     required DateTime date,
@@ -64,7 +64,7 @@ class AttendanceExportService {
     final bytes = excel.save();
     if (bytes == null) throw Exception('تعذر إنشاء ملف Excel');
 
-    await FileSaver.instance.saveFile(
+    await FileSaver.instance.saveAs(
       name: 'attendance_${_dateText(date)}',
       bytes: Uint8List.fromList(bytes),
       fileExtension: 'xlsx',
@@ -123,7 +123,7 @@ class AttendanceExportService {
       ),
     );
 
-    await FileSaver.instance.saveFile(
+    await FileSaver.instance.saveAs(
       name: 'attendance_${_dateText(date)}',
       bytes: await doc.save(),
       fileExtension: 'pdf',

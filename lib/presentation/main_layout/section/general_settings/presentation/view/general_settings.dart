@@ -104,6 +104,21 @@ class _GeneralSettingsState extends State<GeneralSettings> {
         }
       },
       builder: (context, state) {
+        if (state.forbidden) {
+          return const Center(
+            child: Padding(
+              padding: EdgeInsets.all(40),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.lock_outline, size: 48, color: ColorManger.primary),
+                  SizedBox(height: 12),
+                  Text('ليس لديك صلاحية عرض الإعدادات العامة'),
+                ],
+              ),
+            ),
+          );
+        }
         if (state.isLoading && state.settings == null) {
           return const Center(
             child: Padding(

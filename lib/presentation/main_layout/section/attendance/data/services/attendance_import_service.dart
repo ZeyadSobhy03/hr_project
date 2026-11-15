@@ -15,8 +15,16 @@ class ParsedImport {
 
 class AttendanceImportService {
   const AttendanceImportService._();
-
-  static const _presentWords = {'حاضر', 'حضور', 'present', 'p'};
+  static const _presentWords = {
+    'حاضر',
+    'حضور',
+    'present',
+    'p',
+    'اضافي',
+    'حضور اضافي',
+    'يوم اضافي',
+    'extra',
+  };
   static const _absentWords = {'غائب', 'غايب', 'غياب', 'absent', 'a'};
 
   static ParsedImport parse(Uint8List bytes) {
@@ -71,7 +79,7 @@ class AttendanceImportService {
 
       final status = _status(statusV);
       if (status == null) {
-        errors.add(fail('الحالة يجب أن تكون حاضر أو غائب'));
+        errors.add(fail('الحالة يجب أن تكون حاضر أو غائب أو حضور إضافي'));
         continue;
       }
 
@@ -141,7 +149,10 @@ class AttendanceImportService {
       });
 
   static ImportStatus? _status(CellValue? v) {
-    final s = _text(v).toLowerCase();
+    final s = _text(v)
+        .toLowerCase()
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .replaceAll(RegExp('[أإآ]'), 'ا');
     if (_presentWords.contains(s)) return ImportStatus.present;
     if (_absentWords.contains(s)) return ImportStatus.absent;
     return null;

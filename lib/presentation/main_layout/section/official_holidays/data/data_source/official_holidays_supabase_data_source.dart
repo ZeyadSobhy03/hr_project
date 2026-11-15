@@ -1,4 +1,5 @@
 import 'package:hr_project/core/errors/app_exception.dart';
+import 'package:hr_project/core/errors/permission_denied_exception.dart';
 import 'package:injectable/injectable.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -10,10 +11,23 @@ class OfficialHolidaysSupabaseDataSource
     implements OfficialHolidaysRemoteDataSource {
   final SupabaseClient _client = Supabase.instance.client;
   static const _table = 'official_holidays';
+  static const _screen = 'holidays';
+  Future<void> _ensureCan(String action) async {
+    final ok = await _client.rpc(
+      'has_permission',
+      params: {'p_screen': _screen, 'p_action': action},
+    ) as bool;
+    if (!ok) {
+      throw const PermissionDeniedException(
+        'ليس لديك صلاحية عرض الإجازات الرسمية',
+      );
+    }
+  }
 
   @override
   Future<List<Holiday>> getHolidays() async {
     try {
+      await _ensureCan('view');
       final rows = await _client
           .from(_table)
           .select('id,name,holiday_date')
@@ -82,7 +96,9 @@ class OfficialHolidaysSupabaseDataSource
         case '23502':
           return const AppException('اسم الإجازة وتاريخها مطلوبان');
         case '42501':
-          return const AppException('ليس لديك صلاحية لتنفيذ العملية');
+          return const PermissionDeniedException(
+            'ليس لديك صلاحية لتنفيذ العملية',
+          );
       }
       return AppException(error.message);
     }

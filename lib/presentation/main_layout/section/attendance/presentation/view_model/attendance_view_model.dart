@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hr_project/core/errors/app_exception.dart';
+import 'package:hr_project/core/errors/permission_denied_exception.dart';
 import 'package:hr_project/presentation/main_layout/section/attendance/data/model/attendance_models.dart';
 import 'package:hr_project/presentation/main_layout/section/attendance/domain/use_case/attendance_use_case.dart';
 import 'package:injectable/injectable.dart';
@@ -8,10 +9,10 @@ import '../../data/model/attendance_record.dart';
 
 enum LoadStatus { loading, ready, failure }
 
-
 enum DayFilter {
   all(null),
   present('present'),
+  extra('extra'),
   absent('absent');
 
   const DayFilter(this.dbValue);
@@ -35,6 +36,7 @@ class DailyAttendanceState {
     this.rows = const [],
     this.isSaving = false,
     this.notice,
+    this.forbidden = false,
   });
 
   final DateTime date;
@@ -46,6 +48,7 @@ class DailyAttendanceState {
   final List<DailyAttendanceRow> rows;
   final bool isSaving;
   final Notice? notice;
+  final bool forbidden;
 
   int get totalPages =>
       total == 0 ? 1 : (total / DailyAttendanceCubit.pageSize).ceil();
@@ -60,6 +63,7 @@ class DailyAttendanceState {
     List<DailyAttendanceRow>? rows,
     bool? isSaving,
     Notice? notice, // لو مبعتهاش بتتصفّر
+    bool? forbidden,
   }) =>
       DailyAttendanceState(
         date: date ?? this.date,
@@ -71,6 +75,7 @@ class DailyAttendanceState {
         rows: rows ?? this.rows,
         isSaving: isSaving ?? this.isSaving,
         notice: notice,
+        forbidden: forbidden ?? this.forbidden,
       );
 }
 
@@ -92,7 +97,9 @@ class DailyAttendanceCubit extends Cubit<DailyAttendanceState> {
 
   Future<void> load({bool silent = false}) async {
     final id = ++_requestId;
-    if (!silent) emit(state.copyWith(status: LoadStatus.loading));
+    if (!silent) {
+      emit(state.copyWith(status: LoadStatus.loading, forbidden: false));
+    }
     try {
       final res = await _useCase.getDailyAttendance(
         date: state.date,
@@ -107,7 +114,11 @@ class DailyAttendanceCubit extends Cubit<DailyAttendanceState> {
         rows: res.items,
         total: res.total,
         notice: state.notice,
+        forbidden: false,
       ));
+    } on PermissionDeniedException {
+      if (isClosed || id != _requestId) return;
+      emit(state.copyWith(status: LoadStatus.failure, forbidden: true));
     } catch (e) {
       if (isClosed || id != _requestId) return;
       emit(state.copyWith(
@@ -136,6 +147,7 @@ class DailyAttendanceCubit extends Cubit<DailyAttendanceState> {
     emit(state.copyWith(page: page));
     return load();
   }
+
   Future<ImportResult?> importRows(List<ImportRow> rows) async {
     if (state.isSaving) return null;
     emit(state.copyWith(isSaving: true));
@@ -147,10 +159,12 @@ class DailyAttendanceCubit extends Cubit<DailyAttendanceState> {
       return result;
     } catch (e) {
       if (isClosed) return null;
-      emit(state.copyWith(isSaving: false, notice: Notice(_msg(e), isError: true)));
+      emit(state.copyWith(
+          isSaving: false, notice: Notice(_msg(e), isError: true)));
       return null;
     }
   }
+
   Future<List<DailyAttendanceRow>> fetchAllForExport() async {
     const exportPageSize = 200;
     final all = <DailyAttendanceRow>[];
@@ -170,19 +184,28 @@ class DailyAttendanceCubit extends Cubit<DailyAttendanceState> {
     return all;
   }
 
-  Future<void> markPresent(DailyAttendanceRow r) => _action(
-        () => _useCase.addAttendance(AttendanceInput(
-      employeeId: r.employeeId,
-      date: state.date,
-      checkIn: r.scheduledIn,
-      checkOut: _isToday ? null : r.scheduledOut,
-    )),
-    success: 'تم تسجيل ${r.employeeName} حاضر',
-  );
+  Future<void> markPresent(DailyAttendanceRow r) {
+    final isOff =
+        r.status == DayStatus.weeklyOff || r.status == DayStatus.holiday;
+    return _action(
+          () => _useCase.addAttendance(AttendanceInput(
+        employeeId: r.employeeId,
+        date: state.date,
+        checkIn: r.scheduledIn,
+        checkOut: _isToday ? null : r.scheduledOut,
+      )),
+      success: isOff
+          ? 'تم تسجيل ${r.employeeName} حضور إضافي'
+          : 'تم تسجيل ${r.employeeName} حاضر',
+    );
+  }
 
-  Future<void> markAbsent(DailyAttendanceRow r) =>
-      _action(() => _useCase.deleteAttendance(r.attendanceId!),
-          success: 'تم تسجيل ${r.employeeName} غائب');
+  Future<void> markAbsent(DailyAttendanceRow r) => _action(
+        () => _useCase.deleteAttendance(r.attendanceId!),
+    success: r.status == DayStatus.extra
+        ? 'تم إلغاء الحضور الإضافي لـ ${r.employeeName}'
+        : 'تم تسجيل ${r.employeeName} غائب',
+  );
 
   Future<void> editTime(DailyAttendanceRow r, bool isCheckIn, String newTime) =>
       _action(
@@ -227,7 +250,7 @@ class DailyAttendanceCubit extends Cubit<DailyAttendanceState> {
       if (isClosed) return;
       emit(state.copyWith(
           isSaving: false, notice: Notice(_msg(e), isError: true)));
-      await load(silent: true); 
+      await load(silent: true);
     }
   }
 

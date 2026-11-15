@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hr_project/core/errors/app_exception.dart';
+import 'package:hr_project/core/errors/permission_denied_exception.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../data/model/general_settings.dart';
@@ -12,11 +13,15 @@ class GeneralSettingsCubit extends Cubit<GeneralSettingsState> {
   final GeneralSettingsUseCase _useCase;
 
   Future<void> load() async {
-    emit(state.copyWith(isLoading: true, clearNotice: true));
+    emit(state.copyWith(isLoading: true, clearNotice: true, forbidden: false));
     try {
       final settings = await _useCase.getSettings();
       if (!isClosed) {
         emit(state.copyWith(settings: settings, isLoading: false));
+      }
+    } on PermissionDeniedException {
+      if (!isClosed) {
+        emit(state.copyWith(isLoading: false, forbidden: true));
       }
     } catch (error) {
       if (!isClosed) {
@@ -71,6 +76,7 @@ class GeneralSettingsState {
     this.isSaving = false,
     this.notice,
     this.isError = false,
+    this.forbidden = false,
   });
 
   final GeneralSettingsData? settings;
@@ -78,6 +84,7 @@ class GeneralSettingsState {
   final bool isSaving;
   final String? notice;
   final bool isError;
+  final bool forbidden;
 
   GeneralSettingsState copyWith({
     GeneralSettingsData? settings,
@@ -85,6 +92,7 @@ class GeneralSettingsState {
     bool? isSaving,
     String? notice,
     bool? isError,
+    bool? forbidden,
     bool clearNotice = false,
   }) => GeneralSettingsState(
     settings: settings ?? this.settings,
@@ -92,5 +100,6 @@ class GeneralSettingsState {
     isSaving: isSaving ?? this.isSaving,
     notice: clearNotice ? null : (notice ?? this.notice),
     isError: clearNotice ? false : (isError ?? this.isError),
+    forbidden: forbidden ?? this.forbidden,
   );
 }

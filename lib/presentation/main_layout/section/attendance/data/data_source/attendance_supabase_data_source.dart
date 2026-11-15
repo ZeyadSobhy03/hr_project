@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:hr_project/core/errors/app_exception.dart';
+import 'package:hr_project/core/errors/permission_denied_exception.dart';
 import 'package:hr_project/core/utils/app_format.dart';
 import 'package:hr_project/presentation/main_layout/section/attendance/data/data_source/attendance_remote_data_source.dart';
 import 'package:injectable/injectable.dart';
@@ -7,10 +8,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../model/attendance_models.dart';
 import '../model/attendance_record.dart';
+
 @LazySingleton(as: AttendanceRemoteDataSource)
 class AttendanceSupabaseDataSource implements AttendanceRemoteDataSource {
-
-
   final SupabaseClient _client = Supabase.instance.client;
 
   static const _view = 'attendance_details';
@@ -41,7 +41,6 @@ class AttendanceSupabaseDataSource implements AttendanceRemoteDataSource {
     return q;
   }
 
-
   @override
   Future<PagedAttendance> getAttendance({
     String? search,
@@ -66,13 +65,15 @@ class AttendanceSupabaseDataSource implements AttendanceRemoteDataSource {
       debugPrint('getAttendance: ${res.data}');
 
       return PagedAttendance(
-        items: res.data.map<AttendanceRecord>(AttendanceRecord.fromJson).toList(),
+        items:
+        res.data.map<AttendanceRecord>(AttendanceRecord.fromJson).toList(),
         total: res.count,
       );
     } catch (e) {
       throw _map(e);
     }
   }
+
   @override
   Future<PagedDaily> getDailyAttendance({
     required DateTime date,
@@ -146,8 +147,10 @@ class AttendanceSupabaseDataSource implements AttendanceRemoteDataSource {
       throw _map(e);
     }
   }
+
   @override
-  Future<int> markAllPresent(DateTime date, List<DailyAttendanceRow> rows) async {
+  Future<int> markAllPresent(
+      DateTime date, List<DailyAttendanceRow> rows) async {
     try {
       final today = DateTime.now();
       final isToday = date.year == today.year &&
@@ -171,6 +174,7 @@ class AttendanceSupabaseDataSource implements AttendanceRemoteDataSource {
       throw _map(e);
     }
   }
+
   @override
   Future<void> addAttendance(AttendanceInput input) async {
     try {
@@ -189,7 +193,8 @@ class AttendanceSupabaseDataSource implements AttendanceRemoteDataSource {
           .eq('id', id)
           .select('id');
       if (updated.isEmpty) {
-        throw const AppException('تعذر التعديل: السجل غير موجود أو ليس لديك صلاحية');
+        throw const AppException(
+            'تعذر التعديل: السجل غير موجود أو ليس لديك صلاحية');
       }
     } catch (e) {
       throw _map(e);
@@ -202,14 +207,14 @@ class AttendanceSupabaseDataSource implements AttendanceRemoteDataSource {
       final deleted =
       await _client.from(_table).delete().eq('id', id).select('id');
       if (deleted.isEmpty) {
-        throw const AppException('تعذر الحذف: السجل غير موجود أو ليس لديك صلاحية');
+        throw const AppException(
+            'تعذر الحذف: السجل غير موجود أو ليس لديك صلاحية');
       }
     } catch (e) {
       throw _map(e);
     }
   }
 
-  @override
   @override
   Future<ImportResult> importAttendance(List<ImportRow> rows) async {
     try {
@@ -227,7 +232,8 @@ class AttendanceSupabaseDataSource implements AttendanceRemoteDataSource {
       for (final r in rows) {
         final matches = byName[_norm(r.employeeName)];
         if (matches == null) {
-          errors.add(ImportError(r.rowNumber, 'الموظف غير موجود: ${r.employeeName}'));
+          errors.add(
+              ImportError(r.rowNumber, 'الموظف غير موجود: ${r.employeeName}'));
           continue;
         }
         if (matches.length > 1) {
@@ -253,7 +259,8 @@ class AttendanceSupabaseDataSource implements AttendanceRemoteDataSource {
 
         final checkIn = r.checkIn;
         if (checkIn == null) {
-          errors.add(ImportError(r.rowNumber, 'وقت الحضور مطلوب: ${r.employeeName}'));
+          errors.add(
+              ImportError(r.rowNumber, 'وقت الحضور مطلوب: ${r.employeeName}'));
           continue;
         }
         present.add(_Prepared(
@@ -271,13 +278,15 @@ class AttendanceSupabaseDataSource implements AttendanceRemoteDataSource {
       for (final entry in absentByDate.entries) {
         final list = entry.value;
         for (var i = 0; i < list.length; i += _importChunk) {
-          final chunk = list.sublist(i, (i + _importChunk).clamp(0, list.length));
+          final chunk =
+          list.sublist(i, (i + _importChunk).clamp(0, list.length));
           try {
             final res = await _client
                 .from(_table)
                 .delete()
                 .eq('work_date', entry.key)
-                .inFilter('employee_id', chunk.map((a) => a.employeeId).toList())
+                .inFilter(
+                'employee_id', chunk.map((a) => a.employeeId).toList())
                 .select('id');
             deleted += res.length;
           } catch (e) {
@@ -314,6 +323,7 @@ class AttendanceSupabaseDataSource implements AttendanceRemoteDataSource {
       throw _map(e);
     }
   }
+
   String _norm(String s) => s
       .trim()
       .replaceAll(RegExp(r'\s+'), ' ')
@@ -329,12 +339,14 @@ class AttendanceSupabaseDataSource implements AttendanceRemoteDataSource {
       final msg = '${e.message} ${e.details ?? ''}';
       switch (e.code) {
         case '23505':
-          return const AppException('تم تسجيل حضور هذا الموظف في هذا اليوم من قبل');
+          return const AppException(
+              'تم تسجيل حضور هذا الموظف في هذا اليوم من قبل');
         case '23514':
           if (msg.contains('attendance_times_valid')) {
-            return const AppException('وقت الانصراف يجب أن يكون بعد وقت الحضور');
+            return const AppException(
+                'وقت الانصراف يجب أن يكون بعد وقت الحضور');
           }
-          return AppException(e.message); // رسائل الـ trigger: إجازة / تاريخ مستقبلي
+          return AppException(e.message); // رسائل الـ trigger: تاريخ مستقبلي
         case '23503':
           return const AppException('الموظف غير موجود');
         case '23502':
@@ -344,7 +356,8 @@ class AttendanceSupabaseDataSource implements AttendanceRemoteDataSource {
         case '22P02':
           return const AppException('من فضلك تأكد من صحة التاريخ والوقت');
         case '42501':
-          return const AppException('ليس لديك صلاحية لتنفيذ هذه العملية');
+          return const PermissionDeniedException(
+              'ليس لديك صلاحية لتنفيذ هذه العملية');
       }
       return const AppException('حدث خطأ في الخادم، حاول مرة أخرى');
     }
@@ -361,6 +374,7 @@ class _Prepared {
   final int rowNumber;
   final Map<String, dynamic> json;
 }
+
 class _PreparedAbsence {
   const _PreparedAbsence(this.rowNumber, this.employeeId);
   final int rowNumber;

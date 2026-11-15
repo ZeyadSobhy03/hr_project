@@ -15,7 +15,7 @@ class SalaryTable extends StatelessWidget {
   final List<SalaryRecord> records;
   final ValueChanged<SalaryRecord> onDetails;
 
-  static const double _minWidth = 980;
+  static const double _minWidth = 1200;
   static const double _mobileBreakpoint = 700;
 
   static const _columns = <(String, int)>[
@@ -27,6 +27,8 @@ class SalaryTable extends StatelessWidget {
     ('الإضافي بالساعات', 2),
     ('الخصم بالساعات', 2),
     ('إجمالي الإضافي', 2),
+    ('أيام إضافية', 2),
+    ('قيمة الأيام الإضافية', 2),
     ('إجمالي الخصم', 2),
     ('الصافي', 2),
     ('العمليات', 2),
@@ -133,10 +135,12 @@ class SalaryTable extends StatelessWidget {
           cell(5, _fmt(r.overtimeHours)),
           cell(6, _fmt(r.deductionHours)),
           cell(7, _fmt(r.totalOvertime)),
-          cell(8, _fmt(r.totalDeduction)),
-          cell(9, _fmt(r.netSalary), bold: true),
+          cell(8, '${r.extraDays}'),
+          cell(9, _fmt(r.extraDaysAmount)),
+          cell(10, _fmt(r.totalDeduction)),
+          cell(11, _fmt(r.netSalary), bold: true),
           Expanded(
-            flex: _columns[10].$2,
+            flex: _columns[12].$2,
             child: Align(
               alignment: AlignmentDirectional.centerStart,
               child: CustomButton(

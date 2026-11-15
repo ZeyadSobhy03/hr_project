@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hr_project/core/resources/colors/color_manger.dart';
 import 'package:hr_project/core/resources/widgets/custom_button.dart';
 import 'package:hr_project/core/resources/widgets/custom_text_formed_field.dart';
+import 'package:hr_project/core/resources/widgets/forbidden.dart';
 import 'package:hr_project/presentation/main_layout/section/official_holidays/presentation/view/widgets/holiday_form.dart';
 import 'package:hr_project/presentation/main_layout/section/official_holidays/presentation/view/widgets/holidays_table.dart';
 
@@ -85,9 +86,10 @@ class _OfficialHolidaysState extends State<OfficialHolidays> {
       builder: (dialogContext) => AlertDialog(
         backgroundColor: ColorManger.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        title:  Text('تعديل الإجازة الرسمية', style: TextStyle(
-          color: ColorManger.primary
-        ),),
+        title: Text(
+          'تعديل الإجازة الرسمية',
+          style: TextStyle(color: ColorManger.primary),
+        ),
         content: SizedBox(
           width: 420,
           child: Form(
@@ -122,9 +124,7 @@ class _OfficialHolidaysState extends State<OfficialHolidays> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child:  Text('إلغاء', style: TextStyle(
-              color: ColorManger.black
-            ),),
+            child: Text('إلغاء', style: TextStyle(color: ColorManger.black)),
           ),
           FilledButton(
             onPressed: () async {
@@ -153,16 +153,15 @@ class _OfficialHolidaysState extends State<OfficialHolidays> {
       builder: (context) => AlertDialog(
         backgroundColor: ColorManger.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        title:  Text('حذف الإجازة', style: TextStyle(
-          color: ColorManger.primary
-        ),),
+        title: Text(
+          'حذف الإجازة',
+          style: TextStyle(color: ColorManger.primary),
+        ),
         content: Text('هل تريد حذف إجازة "${holiday.name}"؟'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child:  Text('إلغاء', style: TextStyle(
-              color: ColorManger.black
-            ),),
+            child: Text('إلغاء', style: TextStyle(color: ColorManger.black)),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
@@ -201,51 +200,56 @@ class _OfficialHolidaysState extends State<OfficialHolidays> {
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: ColorManger.cardBorder),
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                HolidayForm(
-                  formKey: _formKey,
-                  nameCtrl: _nameCtrl,
-                  dateCtrl: _dateCtrl,
-                  onAdd: _add,
-                  isSaving: state.isSaving,
-                ),
-                const SizedBox(height: 20),
-                if (state.isLoading)
-                  const Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(32),
-                      child: CircularProgressIndicator(
-                        color: ColorManger.primary,
+            child: state.forbidden
+                ? Forbidden(
+              message: 'ليس لديك صلاحية الوصول إلى الإجازات الرسمية',
+            )
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      HolidayForm(
+                        formKey: _formKey,
+                        nameCtrl: _nameCtrl,
+                        dateCtrl: _dateCtrl,
+                        onAdd: _add,
+                        isSaving: state.isSaving,
                       ),
-                    ),
-                  )
-                else if (state.notice != null && state.holidays.isEmpty)
-                  Center(
-                    child: Column(
-                      children: [
-                        Text(state.notice!),
-                        const SizedBox(height: 12),
-                        CustomButton(
-                          text: 'إعادة المحاولة',
-                          onPressed: _cubit.load,
+                      const SizedBox(height: 20),
+                      if (state.isLoading)
+                        const Center(
+                          child: Padding(
+                            padding: EdgeInsets.all(32),
+                            child: CircularProgressIndicator(
+                              color: ColorManger.primary,
+                            ),
+                          ),
+                        )
+                      else if (state.notice != null && state.holidays.isEmpty)
+                        Center(
+                          child: Column(
+                            children: [
+                              Text(state.notice!),
+                              const SizedBox(height: 12),
+                              CustomButton(
+                                text: 'إعادة المحاولة',
+                                onPressed: _cubit.load,
+                              ),
+                            ],
+                          ),
+                        )
+                      else
+                        HolidaysTable(
+                          holidays: state.holidays,
+                          onEdit: _edit,
+                          onDelete: _delete,
                         ),
-                      ],
-                    ),
-                  )
-                else
-                  HolidaysTable(
-                    holidays: state.holidays,
-                    onEdit: _edit,
-                    onDelete: _delete,
+                    ],
                   ),
-              ],
-            ),
           ),
         ),
       ),
     );
   }
+
 }

@@ -1,6 +1,6 @@
 import '../../../../../../core/utils/app_format.dart';
 
-enum DayStatus { present, absent, weeklyOff, holiday, upcoming }
+enum DayStatus { present, absent, weeklyOff, holiday, upcoming, extra }
 
 class DailyAttendanceRow {
   const DailyAttendanceRow({
@@ -25,6 +25,9 @@ class DailyAttendanceRow {
   final String? checkIn;
   final String? checkOut;
 
+  bool get hasRecord =>
+      status == DayStatus.present || status == DayStatus.extra;
+
   factory DailyAttendanceRow.fromJson(Map<String, dynamic> j) {
     String? t(String k) =>
         j[k] == null ? null : AppFormat.timeFromDb(j[k] as String);
@@ -39,6 +42,7 @@ class DailyAttendanceRow {
       scheduledOut: t('scheduled_out')!,
       status: switch (j['status'] as String) {
         'present' => DayStatus.present,
+        'extra' => DayStatus.extra,
         'weekly_off' => DayStatus.weeklyOff,
         'holiday' => DayStatus.holiday,
         'upcoming' => DayStatus.upcoming,
@@ -50,6 +54,7 @@ class DailyAttendanceRow {
 
 class PagedDaily {
   const PagedDaily({required this.items, required this.total});
+
   final List<DailyAttendanceRow> items;
   final int total;
 }

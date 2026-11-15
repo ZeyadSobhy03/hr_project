@@ -9,6 +9,7 @@ class AttendanceRecord {
     required this.checkIn,
     required this.checkOut,
     required this.date,
+    this.isExtraDay = false,
   });
 
   final String id;
@@ -18,8 +19,10 @@ class AttendanceRecord {
   final String checkIn;
   final String? checkOut;
   final String date;
+  final bool isExtraDay;
 
   factory AttendanceRecord.fromJson(Map<String, dynamic> j) => AttendanceRecord(
+    isExtraDay: (j['is_extra_day'] as bool?) ?? false,
     id: j['id'] as String,
     employeeId: j['employee_id'] as String,
     department: j['department_name'] as String,

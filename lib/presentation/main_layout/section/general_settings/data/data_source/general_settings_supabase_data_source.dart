@@ -1,4 +1,5 @@
 import 'package:hr_project/core/errors/app_exception.dart';
+import 'package:hr_project/core/errors/permission_denied_exception.dart';
 import 'package:injectable/injectable.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -11,10 +12,24 @@ class GeneralSettingsSupabaseDataSource
   final SupabaseClient _client = Supabase.instance.client;
 
   static const _columns = 'weekly_off_days,salary_days_basis';
+  static const _screen = 'settings';
+
+  Future<bool> _can(String action) async {
+    final ok = await _client.rpc(
+      'has_permission',
+      params: {'p_screen': _screen, 'p_action': action},
+    );
+    return ok == true;
+  }
 
   @override
   Future<GeneralSettingsData> getSettings() async {
     try {
+      if (!await _can('view')) {
+        throw const PermissionDeniedException(
+          'ليس لديك صلاحية عرض الإعدادات العامة',
+        );
+      }
       final row = await _client
           .from('settings')
           .select(_columns)
@@ -36,6 +51,9 @@ class GeneralSettingsSupabaseDataSource
       GeneralSettingsData settings,
       ) async {
     try {
+      if (!await _can('edit')) {
+        throw const AppException('ليس لديك صلاحية تعديل الإعدادات');
+      }
       final rows = await _client
           .from('settings')
           .update(settings.toJson())
@@ -56,7 +74,7 @@ class GeneralSettingsSupabaseDataSource
     if (error is AppException) return error;
     if (error is PostgrestException) {
       if (error.code == '42501') {
-        return const AppException('ليس لديك صلاحية عرض أو تعديل الإعدادات');
+        return const AppException('ليس لديك صلاحية لتنفيذ هذه العملية');
       }
       if (error.code == '23514') {
         return const AppException(
