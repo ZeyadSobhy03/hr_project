@@ -2,92 +2,65 @@
 
 # 👥 HR Management System
 
-**A full-featured HR platform built with Flutter Web and Supabase.**
-Employees, daily attendance, payroll, holidays, and role-based permissions, all enforced at the database level.
-
-<br>
+### Employees, attendance and payroll in one fast, secure and responsive app, built with Flutter & Supabase
 
 ![Flutter](https://img.shields.io/badge/Flutter-02569B?style=for-the-badge&logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-0175C2?style=for-the-badge&logo=dart&logoColor=white)
-![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
-
-![State](https://img.shields.io/badge/State-Bloc%20%2F%20Cubit-0B4F72?style=flat-square)
-![Architecture](https://img.shields.io/badge/Architecture-Clean-0B4F72?style=flat-square)
-![DI](https://img.shields.io/badge/DI-get__it%20%2B%20injectable-0B4F72?style=flat-square)
-![Security](https://img.shields.io/badge/Security-Row%20Level%20Security-3FCF8E?style=flat-square&logo=supabase&logoColor=white)
-![Responsive](https://img.shields.io/badge/UI-Responsive%20%7C%20RTL-F08A5D?style=flat-square)
-![Platform](https://img.shields.io/badge/Platform-Web-blue?style=flat-square&logo=googlechrome&logoColor=white)
-![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)
-![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat-square)
+![Bloc](https://img.shields.io/badge/State-Bloc%2FCubit-6C63FF?style=for-the-badge)
 
 </div>
 
 ---
 
-## 📸 Screenshots
+## 📑 Table of Contents
 
-Every screen is fully responsive. The tables below show each page on **desktop** (1440 px) and on **mobile** (390 px).
-
-### Responsive in action
-
-<!-- Record a short GIF while resizing the browser window: the sidebar turns into a drawer and the cards stack -->
-<p align="center">
-  <img src="docs/responsive.gif" alt="Resizing the window from desktop to mobile" width="800">
-</p>
-
-### All screens
-
-| Screen | 🖥️ Desktop | 📱 Mobile |
-|:---|:---:|:---:|
-| **🔐 Login** | <img src="docs/screenshots/desktop/login.png" alt="Login - desktop" width="520"> | <img src="docs/screenshots/mobile/login.png" alt="Login - mobile" width="200"> |
-| **🧑‍💼 Employees** | <img src="docs/screenshots/desktop/employees.png" alt="Employees - desktop" width="520"> | <img src="docs/screenshots/mobile/employees.png" alt="Employees - mobile" width="200"> |
-| **📅 Daily attendance** | <img src="docs/screenshots/desktop/attendance.png" alt="Attendance - desktop" width="520"> | <img src="docs/screenshots/mobile/attendance.png" alt="Attendance - mobile" width="200"> |
-| **💰 Payroll** | <img src="docs/screenshots/desktop/payroll.png" alt="Payroll - desktop" width="520"> | <img src="docs/screenshots/mobile/payroll.png" alt="Payroll - mobile" width="200"> |
-| **⚙️ General settings** | <img src="docs/screenshots/desktop/settings.png" alt="Settings - desktop" width="520"> | <img src="docs/screenshots/mobile/settings.png" alt="Settings - mobile" width="200"> |
-| **🎉 Official holidays** | <img src="docs/screenshots/desktop/holidays.png" alt="Holidays - desktop" width="520"> | <img src="docs/screenshots/mobile/holidays.png" alt="Holidays - mobile" width="200"> |
-| **👮 Users & permissions** | <img src="docs/screenshots/desktop/users.png" alt="Users - desktop" width="520"> | <img src="docs/screenshots/mobile/users.png" alt="Users - mobile" width="200"> |
-
-### How the layout adapts
-
-| Element | Wide screen | Narrow screen |
-|---|---|---|
-| **Navigation** | Fixed sidebar (from 900 px) | Top bar with a drawer menu |
-| **Form cards** | Side by side (from 850 px) | Stacked, full width |
-| **Filters and buttons** | One row | Wrap onto several rows |
-| **Tables** | Fill the available width | Scroll horizontally, columns keep a readable width |
-| **Text direction** | RTL (Arabic) | RTL (Arabic) |
+- [📖 Overview](#-overview)
+- [✨ Features](#-features)
+- [🛡️ Security](#️-security)
+- [🧮 Payroll Rules](#-payroll-rules)
+- [🛠️ Tech Stack](#️-tech-stack)
+- [🗂️ Project Structure](#️-project-structure)
+- [🧭 Navigation & Layout](#-navigation--layout)
+- [📱 Screens](#-screens)
+- [🗄️ Database Design](#️-database-design)
+- [📊 Excel Import Formats](#-excel-import-formats)
+- [🚀 Getting Started](#-getting-started)
 
 ---
 
-## 📑 Table of contents
+## 📖 Overview
 
-- [Screenshots](#-screenshots)
-- [Features](#-features)
-- [Security](#-security)
-- [Payroll rules](#-payroll-rules)
-- [Tech stack](#-tech-stack)
-- [Project structure](#-project-structure)
-- [Database overview](#-database-overview)
-- [Getting started](#-getting-started)
-- [Excel import formats](#-excel-import-formats)
-- [Notes](#-notes)
-- [Author](#-author)
+The idea behind the app is simple: **set up your rules once, then let attendance and payroll follow them.** ⚡
+
+| Step | What you do |
+|:---:|---|
+| 1️⃣ | Configure the **general settings**: weekly off days and the salary-day basis |
+| 2️⃣ | Add the **official holidays** of the year |
+| 3️⃣ | Create **user groups** and choose what each group can view, add, edit and delete |
+| 4️⃣ | Create **users** and assign each one to a group |
+| 5️⃣ | Register your **employees** with their work schedule and salary |
+| 6️⃣ | Track **daily attendance**: mark who is present or absent, or import it from Excel 📥 |
+| 7️⃣ | Review the monthly **payroll** report, calculated automatically 💰 |
 
 ---
 
 ## ✨ Features
 
-| | Area | What it does |
-|---|---|---|
-| 🔐 | **Authentication** | Sign in with email or username. Inactive users are blocked. |
-| 🧑‍💼 | **Employees** | Add, edit, and delete employees. Birth date and gender are filled in automatically from the Egyptian National ID. Searchable and paginated. |
-| 📅 | **Daily attendance** | Pick a day, see every employee as present or absent, and mark them with one click. Edit check-in/out times, filter (all / present / absent), and mark everyone present in one action. |
-| 📥 | **Import / export** | Import attendance records or absence lists from Excel. Export the daily sheet to Excel and PDF. Rejected rows are reported with row numbers and reasons. |
-| 💰 | **Payroll** | Monthly payroll calculated on the server: attendance days, absences, overtime, late hours, deductions, and net salary. |
-| ⚙️ | **General settings** | Weekly off days and the salary-day basis. |
-| 🎉 | **Official holidays** | Holidays that are excluded from attendance and payroll calculations. |
-| 👮 | **Users & permissions** | User groups with per-screen permissions (view / add / edit / delete). Users are created and deleted through a secure Edge Function. |
+- 🧩 **Feature-first Clean Architecture** (data / domain / presentation)
+- 📱💻 **Fully responsive**: sidebar on wide screens, drawer on small ones, with Arabic **RTL** UI
+- 🪪 **Egyptian National ID parsing**: birth date and gender are filled in automatically
+- 📅 **Daily attendance**: pick a day, see everyone as present or absent, and mark them in one click
+- ✅ **Bulk actions**: mark everyone present, or filter by present / absent
+- 📥 **Excel import** for attendance records and for absences, with a per-row error report
+- 📤 **Export** the daily sheet to Excel and PDF
+- 💰 **Server-side payroll**: absences, late hours, overtime and net salary
+- 🗓️ **Weekly off days and official holidays** that automatically affect attendance and payroll
+- 🔐 **Per-screen permissions** (view / add / edit / delete) enforced in the database
+- 💸 **Protected salaries**: they never reach the browser for users without payroll access
+- 🔎 **Search and server-side pagination** on large tables
+- 🚨 **Unified error handling** with `AppException` and readable Arabic messages
 
 ---
 
@@ -95,17 +68,19 @@ Every screen is fully responsive. The tables below show each page on **desktop**
 
 Hiding a button is not protection, so the rules live in Postgres:
 
-- **Row Level Security** on every table. Policies call `has_permission(screen, action)`, which reads the user's group permissions.
-- **Salary protection.** The `salary` column cannot be read directly. Salaries are returned only by `get_employee_salaries()` to users who have both employee and payroll access, and a trigger blocks salary changes from anyone else.
-- **Privileged operations** (creating and deleting auth users) run in a Supabase **Edge Function**. The `service_role` key never reaches the client.
-- **Attendance rules** (no records on weekly off days, holidays, or future dates) are enforced by database triggers.
-- The UI only mirrors these permissions: buttons and columns are hidden for users who can't use them.
+| Layer | How it is protected |
+|---|---|
+| 🔒 **Row Level Security** | Enabled on every table. Policies call `has_permission(screen, action)`, which reads the user's group permissions. |
+| 💸 **Salaries** | The `salary` column can't be read directly. `get_employee_salaries()` returns it only to users with both employee and payroll access, and a trigger blocks salary changes from anyone else. |
+| 🔑 **Privileged actions** | Creating and deleting auth users runs in a Supabase **Edge Function**. The `service_role` key never reaches the client. |
+| ⛔ **Attendance rules** | Database triggers reject records on weekly off days, holidays and future dates. |
+| 🖥️ **The UI** | It only mirrors permissions: buttons and columns are hidden for users who can't use them. |
 
 > ⚠️ Only the Supabase **anon key** is used in the app. Never put the `service_role` key in Flutter code.
 
 ---
 
-## 🧮 Payroll rules
+## 🧮 Payroll Rules
 
 ```
 Expected working days = days in month (up to today) - weekly off days - official holidays
@@ -118,63 +93,246 @@ Absence deduction     = absent days x daily rate
 Net salary            = salary + overtime pay - (late deduction + absence deduction)
 ```
 
-Late hours are measured against the employee's scheduled check-in, and overtime against the scheduled check-out. Absence is never stored: a working day without an attendance record counts as an absence.
+- ⏰ Late hours are measured against the employee's scheduled check-in, overtime against the scheduled check-out.
+- 🚫 Absence is never stored: a working day without an attendance record counts as an absence.
 
 ---
 
-## 🧰 Tech stack
+## 🛠️ Tech Stack
 
-| Layer | Tools |
+| Layer | Technology |
 |---|---|
-| **Frontend** | Flutter Web, responsive layout, RTL |
-| **State management** | flutter_bloc (Cubit) |
-| **Dependency injection** | get_it + injectable |
-| **Architecture** | Clean Architecture (data / domain / presentation per feature) |
-| **Backend** | Supabase: Postgres, Auth, Row Level Security, Edge Functions |
-| **Files** | `file_picker` and `excel` for import, `excel` and `pdf` for export |
+| 🎨 UI | Flutter Web (Material), responsive, RTL |
+| 🧠 State management | `flutter_bloc` (Cubit) |
+| 💉 Dependency injection | `injectable` + `get_it` |
+| ☁️ Backend / Database | Supabase (PostgreSQL, Auth, RLS, Edge Functions, RPC) |
+| 🏛️ Architecture | Feature-first Clean Architecture |
+| 📎 Files | `file_picker` and `excel` for import, `excel` and `pdf` for export |
 
 ---
 
-## 🗂️ Project structure
+## 🗂️ Project Structure
+
+Each section is a self-contained feature with its own layers:
 
 ```
 lib/
- ├─ core/                  # theme, colors, shared widgets, errors, utils
- └─ presentation/
-     └─ main_layout/
-         └─ section/
-             ├─ employees/
-             ├─ attendance/
-             ├─ general_settings/
-             └─ ...        # each feature has data / domain / presentation
+├── core/
+│   ├── errors/                 # AppException (unified error handling)
+│   ├── resources/              # colors, styles, shared widgets
+│   └── utils/                  # formatters, national ID parser
+└── presentation/
+    └── main_layout/
+        ├── main_layout.dart    # Sidebar / Drawer + page switching
+        └── section/
+            ├── employees/
+            │   ├── data/
+            │   │   ├── model/          # Employee, Department
+            │   │   └── data_source/    # Supabase data source
+            │   ├── domain/
+            │   │   └── use_case/       # EmployeesUseCase
+            │   └── presentation/
+            │       ├── view/           # screen + cards + table
+            │       └── view_model/     # EmployeesCubit + state
+            ├── attendance/
+            ├── payroll/
+            ├── general_settings/
+            ├── holidays/
+            └── users/
 
 supabase/
- ├─ sql/                   # numbered migrations, run in order
- └─ functions/
-     └─ manage-users/      # Edge Function: create / delete / reset password
+├── sql/                        # numbered migrations, run in order
+└── functions/
+    └── manage-users/           # Edge Function: create / delete / reset password
 ```
 
-Every feature follows the same flow:
+🔁 **Data flow:**
 
 ```
-Screen -> Cubit -> UseCase -> Repository -> Remote data source -> Supabase
+View  →  Cubit  →  UseCase  →  RemoteDataSource (Supabase)
+  ↑                                      │
+  └──────────── new State ◄──────────────┘
 ```
 
-Data sources translate Postgres errors into readable messages (`AppException`), so the UI never shows raw database errors.
+Errors from the data layer are wrapped in `AppException` (with a ready Arabic message) and shown to the user through the Cubit state.
 
 ---
 
-## 🗄️ Database overview
+## 🧭 Navigation & Layout
 
-**Tables:** `departments` · `user_groups` · `group_permissions` · `profiles` · `employees` · `settings` (single row) · `official_holidays` · `attendance`
+`MainLayout` provides the app shell:
 
-**Views and functions:** `employees_lookup` · `attendance_details` · `get_daily_attendance` · `get_payroll` · `get_employee_salaries` · `import_absences` · `has_permission` · `get_login_email`
+- 🖥️ **Wide screens (≥ 900 px):** permanent sidebar.
+- 📱 **Narrow screens (< 900 px):** the sidebar becomes a drawer opened from the app bar.
+- 🧱 **Cards** sit side by side on wide screens and stack on narrow ones.
+- 📋 **Tables** scroll horizontally on narrow screens instead of squeezing the columns.
 
-**Constraints worth knowing:** 11-digit phone, 14-digit unique national ID, hire date from 2008 onward, minimum age 20 (trigger), check-out after check-in.
+| 🖥️ Wide | 📱 Mobile (Drawer) |
+|:---:|:---:|
+| <img src="docs/screenshots/desktop/layout.png" alt="Main layout - wide" width="520"> | <img src="docs/screenshots/mobile/layout.png" alt="Main layout - mobile" width="220"> |
+
+<p align="center">
+  <img src="docs/responsive.gif" alt="Resizing the window from desktop to mobile" width="800">
+</p>
 
 ---
 
-## 🚀 Getting started
+## 📱 Screens
+
+Every screen is shown on desktop (left) and mobile (right).
+
+### 🔐 1. Login
+
+Sign in with an **email or a username** and a password. Invalid or empty fields show validation messages, and deactivated users can't sign in.
+
+| 🖥️ Desktop | 📱 Mobile |
+|:---:|:---:|
+| <img src="docs/screenshots/desktop/login.png" alt="Login - desktop" width="520"> | <img src="docs/screenshots/mobile/login.png" alt="Login - mobile" width="220"> |
+
+---
+
+### 🧑‍💼 2. Employees
+
+Manage employee records, split into **basic data** and **work data**.
+
+- 🪪 Typing the national ID fills the **birth date** and **gender** automatically
+- ✅ Validation: 11-digit phone, 14-digit national ID, hire date from 2008, minimum age 20
+- 🏢 Department, hire date, salary, and scheduled check-in / check-out
+- 💸 The salary field and column appear **only** for users with payroll access
+- ➕ Add · ✏️ Edit · 🗑️ Delete, each shown only if the user has that permission
+
+| 🖥️ Desktop | 📱 Mobile |
+|:---:|:---:|
+| <img src="docs/screenshots/desktop/employees.png" alt="Employees - desktop" width="520"> | <img src="docs/screenshots/mobile/employees.png" alt="Employees - mobile" width="220"> |
+
+---
+
+### 📅 3. Daily Attendance
+
+The most used screen. Pick a day and see **every employee** with their status.
+
+- 🔘 A **Present / Absent** toggle per employee: *Present* records the scheduled times, *Absent* removes the record
+- 🕒 Tap a time to **edit** check-in or check-out
+- 🔎 Filter: **All · Present · Absent**, plus search by name or department
+- ✅ **Mark all present** in one action
+- 🏖️ Weekly off days and holidays are shown as such, with no actions
+- 📥 Import attendance or absences from Excel · 📤 Export to Excel and PDF
+- 📄 Server-side pagination
+
+| 🖥️ Desktop | 📱 Mobile |
+|:---:|:---:|
+| <img src="docs/screenshots/desktop/attendance.png" alt="Attendance - desktop" width="520"> | <img src="docs/screenshots/mobile/attendance.png" alt="Attendance - mobile" width="220"> |
+
+---
+
+### 💰 4. Payroll
+
+A monthly report calculated on the server for any month and year.
+
+| Column | Meaning |
+|---|---|
+| 👤 Employee · 🏢 Department · 💵 Base salary | From the employee record |
+| 📆 Attendance days · ❌ Absent days | Calculated from attendance, off days and holidays |
+| ⏱️ Overtime hours · ⏳ Late hours | Compared with the scheduled check-in / check-out |
+| ➕ Total overtime · ➖ Total deduction | Hours (and absences) converted to money |
+| ✅ Net | `salary + overtime - deduction` |
+
+A **print** button per row produces the employee's payslip.
+
+| 🖥️ Desktop | 📱 Mobile |
+|:---:|:---:|
+| <img src="docs/screenshots/desktop/payroll.png" alt="Payroll - desktop" width="520"> | <img src="docs/screenshots/mobile/payroll.png" alt="Payroll - mobile" width="220"> |
+
+---
+
+### ⚙️ 5. General Settings
+
+- 🗓️ **Weekly off days**: choose from one to three days (for example Friday and Saturday)
+- 🔢 **Salary-day basis**: the number of days the salary is divided by to get the daily rate
+- ✏️ Fields are read-only until you press **Edit**, then **Save** or **Cancel**
+
+| 🖥️ Desktop | 📱 Mobile |
+|:---:|:---:|
+| <img src="docs/screenshots/desktop/settings.png" alt="Settings - desktop" width="520"> | <img src="docs/screenshots/mobile/settings.png" alt="Settings - mobile" width="220"> |
+
+---
+
+### 🎉 6. Official Holidays
+
+Add the name and date of each official holiday of the year. Holidays are excluded from attendance and from the expected working days in payroll.
+
+- ➕ Add · ✏️ Edit · 🗑️ Delete
+
+| 🖥️ Desktop | 📱 Mobile |
+|:---:|:---:|
+| <img src="docs/screenshots/desktop/holidays.png" alt="Holidays - desktop" width="520"> | <img src="docs/screenshots/mobile/holidays.png" alt="Holidays - mobile" width="220"> |
+
+---
+
+### 👮 7. Users & Permissions
+
+- 👥 **Groups:** name a group and tick what it can **view, add, edit and delete** on each screen
+- 🧑‍💻 **Users:** full name, username, email, password and group
+- 🔑 Users are created and deleted through a secure **Edge Function**, never from the client
+- 🛑 Only admins can create, edit or delete admin users
+
+| 🖥️ Desktop | 📱 Mobile |
+|:---:|:---:|
+| <img src="docs/screenshots/desktop/users.png" alt="Users - desktop" width="520"> | <img src="docs/screenshots/mobile/users.png" alt="Users - mobile" width="220"> |
+
+---
+
+## 🗄️ Database Design
+
+Supabase (PostgreSQL) tables:
+
+| Table | Purpose |
+|---|---|
+| 🏢 `departments` | Departments |
+| 👮 `user_groups` | Permission groups (`is_admin` = full access) |
+| 🔐 `group_permissions` | Per group and screen: `can_view`, `can_add`, `can_edit`, `can_delete` |
+| 🧑‍💻 `profiles` | App users linked to `auth.users` (name, username, email, group) |
+| 🧑‍💼 `employees` | Personal and work data, salary, scheduled times |
+| ⚙️ `settings` | A single row: weekly off days and salary-day basis |
+| 🎉 `official_holidays` | Holiday name and date |
+| 📅 `attendance` | One record per employee per day (check-in / check-out) |
+
+Views and functions:
+
+| Name | Purpose |
+|---|---|
+| 👁️ `employees_lookup` | Names and departments without salary or national ID |
+| 👁️ `attendance_details` | Attendance joined with employee and department |
+| 🧮 `get_payroll` | Monthly payroll calculation |
+| 📅 `get_daily_attendance` | Every employee with a status for one day |
+| 💸 `get_employee_salaries` | Salaries, only for users with payroll access |
+| 📥 `import_absences` | Atomic absence import |
+| 🔑 `has_permission` | The permission check used by every RLS policy |
+| 🪪 `get_login_email` | Resolves a username to an email at sign-in |
+
+Constraints worth knowing: 11-digit phone, unique 14-digit national ID, hire date from 2008 onward, minimum age 20 (trigger), check-out after check-in, and one attendance record per employee per day.
+
+---
+
+## 📊 Excel Import Formats
+
+**Attendance records**
+
+| Employee name | Date | Check-in | Check-out |
+|---|---|---|---|
+| Mohamed Ahmed | 2026-11-02 | 09:05 | 17:00 |
+
+**Absences** (name and date only)
+
+| Employee name | Date |
+|---|---|
+| Sara Ali | 2026-11-02 |
+
+Files must be `.xlsx`. Names must match existing employees. Dates accept `yyyy-MM-dd` or `dd/MM/yyyy`, and the first row can be headers or data. Rejected rows are reported with their row number and the reason.
+
+---
+
+## 🚀 Getting Started
 
 ### Prerequisites
 
@@ -210,15 +368,6 @@ Create `env.json` in the project root (it is git-ignored):
 }
 ```
 
-The app reads them in `main.dart`:
-
-```dart
-await Supabase.initialize(
-  url: const String.fromEnvironment('SUPABASE_URL'),
-  anonKey: const String.fromEnvironment('SUPABASE_ANON_KEY'),
-);
-```
-
 ### 4. Run
 
 ```bash
@@ -227,7 +376,7 @@ dart run build_runner build --delete-conflicting-outputs
 flutter run -d chrome --dart-define-from-file=env.json
 ```
 
-### Build for production
+To build for production:
 
 ```bash
 flutter build web --dart-define-from-file=env.json
@@ -235,43 +384,11 @@ flutter build web --dart-define-from-file=env.json
 
 ---
 
-## 📊 Excel import formats
+<div align="center">
 
-**Attendance records**
-
-| Employee name | Date | Check-in | Check-out |
-|---|---|---|---|
-| Mohamed Ahmed | 2026-11-02 | 09:05 | 17:00 |
-
-**Absences** (name and date only)
-
-| Employee name | Date |
-|---|---|
-| Sara Ali | 2026-11-02 |
-
-Files must be `.xlsx`. Names must match existing employees. Dates accept `yyyy-MM-dd` or `dd/MM/yyyy`, and the first row can be headers or data.
-
----
-
-## 📝 Notes
-
-- The payroll formula (30-day basis, absences deducted at the daily rate) is a business decision. Change `salary_days_basis` in settings, or edit `get_payroll()`, to match your company's policy.
-- Overnight shifts are not supported: check-out must be after check-in on the same day.
-- Give the "Groups" permission to admins only, since it controls who can grant permissions.
-
----
-
-## 👤 Author
-
-**Your Name**
+Made with ❤️ using Flutter
 
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/your-profile)
 [![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/your-username)
-
----
-
-<div align="center">
-
-If you found this project useful, give it a ⭐
 
 </div>
