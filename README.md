@@ -26,7 +26,6 @@
 - [📱 Screens](#-screens)
 - [🗄️ Database Design](#️-database-design)
 - [📊 Excel Import Formats](#-excel-import-formats)
-- [🚀 Getting Started](#-getting-started)
 
 ---
 
@@ -169,7 +168,7 @@ Errors from the data layer are wrapped in `AppException` (with a ready Arabic me
 
 | 🖥️ Wide | 📱 Mobile (Drawer) |
 |:---:|:---:|
-| <img src="docs/screenshots/desktop/layout.png" alt="Main layout - wide" width="520"> | <img src="docs/screenshots/mobile/layout.png" alt="Main layout - mobile" width="220"> |
+| <img width="480" alt="Wide layout with sidebar" src="https://github.com/user-attachments/assets/fec821ed-12b2-48d1-b918-259da5471e43" /> | <img width="220" alt="Mobile layout with drawer" src="https://github.com/user-attachments/assets/072ccf38-bbad-4158-9666-3bc5a3754609" /> |
 
 <p align="center">
   <img src="docs/responsive.gif" alt="Resizing the window from desktop to mobile" width="800">
@@ -187,8 +186,7 @@ Sign in with an **email or a username** and a password. Invalid or empty fields 
 
 | 🖥️ Desktop | 📱 Mobile |
 |:---:|:---:|
-| <img width="1776" height="916" alt="image" src="https://github.com/user-attachments/assets/f9c20d82-170e-4242-b8bf-b93520702c9f" />
- | <img src="docs/screenshots/mobile/login.png" alt="Login - mobile" width="220"> |
+| <img width="480" alt="Login desktop" src="https://github.com/user-attachments/assets/d1a632a9-008c-4073-9c1d-bb7f8371406d" /> | <img width="220" alt="Login mobile" src="https://github.com/user-attachments/assets/f0904b93-cf6e-4c1a-a5c8-a649516b3e56" /> |
 
 ---
 
@@ -202,9 +200,9 @@ Manage employee records, split into **basic data** and **work data**.
 - 💸 The salary field and column appear **only** for users with payroll access
 - ➕ Add · ✏️ Edit · 🗑️ Delete, each shown only if the user has that permission
 
-| 🖥️ Desktop | 📱 Mobile |
-|:---:|:---:|
-| <img src="docs/screenshots/desktop/employees.png" alt="Employees - desktop" width="520"> | <img src="docs/screenshots/mobile/employees.png" alt="Employees - mobile" width="220"> |
+| 🖥️ Desktop | 📱 Mobile (basic data) | 📱 Mobile (work data) |
+|:---:|:---:|:---:|
+| <img width="420" alt="Employees desktop" src="https://github.com/user-attachments/assets/fd669f2d-8893-4032-b031-5b9041f24c6a" /> | <img width="200" alt="Employees mobile 1" src="https://github.com/user-attachments/assets/60ea8d01-b3d1-40f2-beb2-ae4856cdd59f" /> | <img width="200" alt="Employees mobile 2" src="https://github.com/user-attachments/assets/1772aef1-01e2-4255-a7a1-11f865fe2df7" /> |
 
 ---
 
@@ -222,7 +220,7 @@ The most used screen. Pick a day and see **every employee** with their status.
 
 | 🖥️ Desktop | 📱 Mobile |
 |:---:|:---:|
-| <img src="docs/screenshots/desktop/attendance.png" alt="Attendance - desktop" width="520"> | <img src="docs/screenshots/mobile/attendance.png" alt="Attendance - mobile" width="220"> |
+| <img width="480" alt="Attendance desktop" src="https://github.com/user-attachments/assets/59cbc8b9-400d-4666-8c25-af89cb528ea8" /> | <img width="220" alt="Attendance mobile" src="https://github.com/user-attachments/assets/177f4a73-5694-4d2a-bf50-971a0c3ece62" /> |
 
 ---
 
@@ -242,7 +240,7 @@ A **print** button per row produces the employee's payslip.
 
 | 🖥️ Desktop | 📱 Mobile |
 |:---:|:---:|
-| <img src="docs/screenshots/desktop/payroll.png" alt="Payroll - desktop" width="520"> | <img src="docs/screenshots/mobile/payroll.png" alt="Payroll - mobile" width="220"> |
+| <img width="480" alt="Payroll desktop" src="https://github.com/user-attachments/assets/6565fb86-69d2-4d1e-8505-0fffdc248ac9" /> | <img width="220" alt="Payroll mobile" src="https://github.com/user-attachments/assets/774fca2c-c91a-40d2-8991-f8105a83fb93" /> |
 
 ---
 
@@ -254,7 +252,7 @@ A **print** button per row produces the employee's payslip.
 
 | 🖥️ Desktop | 📱 Mobile |
 |:---:|:---:|
-| <img src="docs/screenshots/desktop/settings.png" alt="Settings - desktop" width="520"> | <img src="docs/screenshots/mobile/settings.png" alt="Settings - mobile" width="220"> |
+| <img width="480" alt="Settings desktop" src="https://github.com/user-attachments/assets/f867ac32-c6e1-478d-a6cd-7d3e57892a68" /> | <img width="220" alt="Settings mobile" src="https://github.com/user-attachments/assets/1586b620-1d05-4aae-9eaf-5f98d759533d" /> |
 
 ---
 
@@ -266,7 +264,7 @@ Add the name and date of each official holiday of the year. Holidays are exclude
 
 | 🖥️ Desktop | 📱 Mobile |
 |:---:|:---:|
-| <img src="docs/screenshots/desktop/holidays.png" alt="Holidays - desktop" width="520"> | <img src="docs/screenshots/mobile/holidays.png" alt="Holidays - mobile" width="220"> |
+| <img width="480" alt="Holidays desktop" src="https://github.com/user-attachments/assets/cd7448ad-6da1-471b-8854-e3526bf60e0e" /> | <img width="220" alt="Holidays mobile" src="https://github.com/user-attachments/assets/5451d044-5625-46f5-96c5-8b1a02aaa46e" /> |
 
 ---
 
@@ -277,9 +275,17 @@ Add the name and date of each official holiday of the year. Holidays are exclude
 - 🔑 Users are created and deleted through a secure **Edge Function**, never from the client
 - 🛑 Only admins can create, edit or delete admin users
 
-| 🖥️ Desktop | 📱 Mobile |
-|:---:|:---:|
-| <img src="docs/screenshots/desktop/users.png" alt="Users - desktop" width="520"> | <img src="docs/screenshots/mobile/users.png" alt="Users - mobile" width="220"> |
+**🖥️ Desktop**
+
+| Screen 1 | Screen 2 | Screen 3 |
+|:---:|:---:|:---:|
+| <img width="300" alt="Users desktop 1" src="https://github.com/user-attachments/assets/2037fdd0-1247-4cf3-bb3b-255aa3d0b39f" /> | <img width="300" alt="Users desktop 2" src="https://github.com/user-attachments/assets/9c42e87b-b3fe-4f31-892f-a22bc13315c2" /> | <img width="300" alt="Users desktop 3" src="https://github.com/user-attachments/assets/4ba46812-fde4-489c-b415-60e8eda3eefd" /> |
+
+**📱 Mobile**
+
+| Screen 1 | Screen 2 | Screen 3 |
+|:---:|:---:|:---:|
+| <img width="200" alt="Users mobile 1" src="https://github.com/user-attachments/assets/2b06dff6-590b-4c25-a47c-e23c9094d1c8" /> | <img width="200" alt="Users mobile 2" src="https://github.com/user-attachments/assets/d44ba7c1-1e50-49f4-a17c-ee21f19a7d02" /> | <img width="200" alt="Users mobile 3" src="https://github.com/user-attachments/assets/0d81dc88-a56c-43cf-8996-073c692cff8a" /> |
 
 ---
 
@@ -332,64 +338,3 @@ Constraints worth knowing: 11-digit phone, unique 14-digit national ID, hire dat
 Files must be `.xlsx`. Names must match existing employees. Dates accept `yyyy-MM-dd` or `dd/MM/yyyy`, and the first row can be headers or data. Rejected rows are reported with their row number and the reason.
 
 ---
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-- Flutter SDK (Dart 3 or newer)
-- A [Supabase](https://supabase.com) project
-- [Supabase CLI](https://supabase.com/docs/guides/cli) (for the Edge Function)
-
-### 1. Set up the database
-
-In the Supabase **SQL Editor**, run the files in `supabase/sql/` in order: schema, RLS, functions, attendance, salary protection, then seed.
-
-Before running the seed:
-
-1. Go to **Authentication > Users > Add user** and create your admin (check **Auto Confirm User**).
-2. Put that email in the seed file where it says `hr@example.com`.
-
-### 2. Deploy the Edge Function
-
-```bash
-supabase login
-supabase link --project-ref <your-project-ref>
-supabase functions deploy manage-users
-```
-
-### 3. Configure the app
-
-Create `env.json` in the project root (it is git-ignored):
-
-```json
-{
-  "SUPABASE_URL": "https://xxxx.supabase.co",
-  "SUPABASE_ANON_KEY": "your-anon-key"
-}
-```
-
-### 4. Run
-
-```bash
-flutter pub get
-dart run build_runner build --delete-conflicting-outputs
-flutter run -d chrome --dart-define-from-file=env.json
-```
-
-To build for production:
-
-```bash
-flutter build web --dart-define-from-file=env.json
-```
-
----
-
-<div align="center">
-
-Made with ❤️ using Flutter
-
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/your-profile)
-[![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/your-username)
-
-</div>
