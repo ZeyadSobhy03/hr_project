@@ -25,18 +25,44 @@ Employees, daily attendance, payroll, holidays, and role-based permissions, all 
 
 ---
 
-## 📸 Demo
+## 📸 Screenshots
 
-<!-- Replace with your own screenshots / GIFs. Put them in docs/ -->
+Every screen is fully responsive. The tables below show each page on **desktop** (1440 px) and on **mobile** (390 px).
 
-| Desktop | Mobile |
-|:---:|:---:|
-| ![Desktop demo](docs/desktop.gif) | ![Mobile demo](docs/mobile.gif) |
+### Responsive in action
+
+<!-- Record a short GIF while resizing the browser window: the sidebar turns into a drawer and the cards stack -->
+<p align="center">
+  <img src="docs/responsive.gif" alt="Resizing the window from desktop to mobile" width="800">
+</p>
+
+### All screens
+
+| Screen | 🖥️ Desktop | 📱 Mobile |
+|:---|:---:|:---:|
+| **🔐 Login** | <img src="docs/screenshots/desktop/login.png" alt="Login - desktop" width="520"> | <img src="docs/screenshots/mobile/login.png" alt="Login - mobile" width="200"> |
+| **🧑‍💼 Employees** | <img src="docs/screenshots/desktop/employees.png" alt="Employees - desktop" width="520"> | <img src="docs/screenshots/mobile/employees.png" alt="Employees - mobile" width="200"> |
+| **📅 Daily attendance** | <img src="docs/screenshots/desktop/attendance.png" alt="Attendance - desktop" width="520"> | <img src="docs/screenshots/mobile/attendance.png" alt="Attendance - mobile" width="200"> |
+| **💰 Payroll** | <img src="docs/screenshots/desktop/payroll.png" alt="Payroll - desktop" width="520"> | <img src="docs/screenshots/mobile/payroll.png" alt="Payroll - mobile" width="200"> |
+| **⚙️ General settings** | <img src="docs/screenshots/desktop/settings.png" alt="Settings - desktop" width="520"> | <img src="docs/screenshots/mobile/settings.png" alt="Settings - mobile" width="200"> |
+| **🎉 Official holidays** | <img src="docs/screenshots/desktop/holidays.png" alt="Holidays - desktop" width="520"> | <img src="docs/screenshots/mobile/holidays.png" alt="Holidays - mobile" width="200"> |
+| **👮 Users & permissions** | <img src="docs/screenshots/desktop/users.png" alt="Users - desktop" width="520"> | <img src="docs/screenshots/mobile/users.png" alt="Users - mobile" width="200"> |
+
+### How the layout adapts
+
+| Element | Wide screen | Narrow screen |
+|---|---|---|
+| **Navigation** | Fixed sidebar (from 900 px) | Top bar with a drawer menu |
+| **Form cards** | Side by side (from 850 px) | Stacked, full width |
+| **Filters and buttons** | One row | Wrap onto several rows |
+| **Tables** | Fill the available width | Scroll horizontally, columns keep a readable width |
+| **Text direction** | RTL (Arabic) | RTL (Arabic) |
 
 ---
 
 ## 📑 Table of contents
 
+- [Screenshots](#-screenshots)
 - [Features](#-features)
 - [Security](#-security)
 - [Payroll rules](#-payroll-rules)
