@@ -187,7 +187,8 @@ Sign in with an **email or a username** and a password. Invalid or empty fields 
 
 | 🖥️ Desktop | 📱 Mobile |
 |:---:|:---:|
-| <img src="docs/screenshots/desktop/login.png" alt="Login - desktop" width="520"> | <img src="docs/screenshots/mobile/login.png" alt="Login - mobile" width="220"> |
+| <img width="1776" height="916" alt="image" src="https://github.com/user-attachments/assets/f9c20d82-170e-4242-b8bf-b93520702c9f" />
+ | <img src="docs/screenshots/mobile/login.png" alt="Login - mobile" width="220"> |
 
 ---
 
