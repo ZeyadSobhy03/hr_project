@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hr_project/core/resources/style/style_manger.dart';
 import 'package:hr_project/core/resources/widgets/custom_button.dart';
 import 'package:hr_project/core/utils/app_format.dart';

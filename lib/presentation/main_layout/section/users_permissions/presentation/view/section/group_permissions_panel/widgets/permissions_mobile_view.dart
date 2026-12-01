@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hr_project/presentation/main_layout/section/users_permissions/presentation/view/section/group_permissions_panel/widgets/permission_checkbox.dart';
 
 import '../../../../../../../../../core/resources/colors/color_manger.dart';
@@ -9,15 +9,13 @@ class PermissionsMobileView extends StatelessWidget {
   const PermissionsMobileView({
     super.key,
     required this.item,
-    required this.toggleRow,
-    required this.toggleCell,
+    required this.onToggleRow,
+    required this.onToggleCell,
   });
 
   final ScreenPermission item;
-
-  final void Function(int index) toggleRow;
-
-  final void Function(int index, String action, bool enabled) toggleCell;
+  final VoidCallback onToggleRow;
+  final void Function(String action, bool enabled) onToggleCell;
 
   @override
   Widget build(BuildContext context) {
@@ -47,12 +45,11 @@ class PermissionsMobileView extends StatelessWidget {
               const SizedBox(width: 4),
               PermissionCheckbox(
                 value: PermissionHelper.rowState(item) == true,
-                onChanged: (_) => toggleRow,
+                onChanged: (_) => onToggleRow(), // ✅
               ),
             ],
           ),
           const Divider(height: 16, color: ColorManger.rowDivider),
-
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -66,7 +63,7 @@ class PermissionsMobileView extends StatelessWidget {
                   selectedColor: ColorManger.primary.withValues(alpha: 0.15),
                   checkmarkColor: ColorManger.primary,
                   side: const BorderSide(color: ColorManger.rowDivider),
-                  onSelected: (checked) => toggleCell,
+                  onSelected: (checked) => onToggleCell(action, checked), // ✅
                 ),
             ],
           ),

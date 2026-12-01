@@ -31,8 +31,10 @@ dependencies:
   flutter:
     sdk: flutter
 
+  flutter_localizations:
+    sdk: flutter
+
   cupertino_icons: ^1.0.8
-  flutter_localization: ^0.4.1
   flutter_bloc: ^9.1.1
   get_it: ^9.3.0
   injectable: ^3.0.0
@@ -43,6 +45,9 @@ dependencies:
   excel_plus: ^2.29.2
   flutter_dotenv: ^6.0.1
   file_picker: ^13.3.3
+  flutter_localization: ^0.4.1
+  material_ui: any
+  cupertino_ui: any
 
 dev_dependencies:
   flutter_test:

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hr_project/core/resources/colors/color_manger.dart';
 import 'package:hr_project/core/resources/widgets/custom_button.dart';
@@ -66,28 +66,19 @@ class _UsersPermissionsState extends State<UsersPermissions> {
   }
 
   Future<void> _edit(AppUser user) async {
-    final formKey = GlobalKey<FormState>();
-    final nameCtrl = TextEditingController(text: user.fullName);
-    final usernameCtrl = TextEditingController(text: user.username);
-    final passwordCtrl = TextEditingController();
-    var groupName = _cubit.state.groupNameForId(user.groupId) ?? user.group;
+    final groupName = _cubit.state.groupNameForId(user.groupId) ?? user.group;
 
     await showDialog<void>(
       context: context,
-      builder: (_) => EditUserDialog(
-        user: user,
-        formKey: formKey,
-        nameCtrl: nameCtrl,
-        usernameCtrl: usernameCtrl,
-        passwordCtrl: passwordCtrl,
-        groupName: groupName,
+      builder: (_) => BlocProvider.value(
+        value: _cubit,
+        child: EditUserDialog(
+          user: user,
+          groupName: groupName,
+        ),
       ),
     );
-    nameCtrl.dispose();
-    usernameCtrl.dispose();
-    passwordCtrl.dispose();
   }
-
   Future<void> _delete(AppUser user) async {
     final confirmed = await showDialog<bool>(
       context: context,

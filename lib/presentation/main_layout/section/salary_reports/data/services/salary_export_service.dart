@@ -60,27 +60,32 @@ class SalaryExportService {
   }) async {
     final excel = Excel.createExcel();
     const sheetName = 'الرواتب';
+
     excel.rename(excel.getDefaultSheet()!, sheetName);
     final sheet = excel[sheetName];
     sheet.isRTL = true;
 
-    sheet.appendRow([for (final h in _headers) TextCellValue(h)]);
-    for (final r in records) {
+    sheet.appendRow([
+      for (final header in _headers) TextCellValue(header),
+    ]);
+
+    for (final record in records) {
       sheet.appendRow([
-        TextCellValue(r.employeeName),
-        TextCellValue(r.department),
-        DoubleCellValue(r.baseSalary.toDouble()),
-        IntCellValue(r.attendanceDays),
-        IntCellValue(r.absenceDays),
-        DoubleCellValue(r.overtimeHours.toDouble()),
-        DoubleCellValue(r.deductionHours.toDouble()),
-        DoubleCellValue(r.totalOvertime.toDouble()),
-        IntCellValue(r.extraDays),
-        DoubleCellValue(r.extraDaysAmount.toDouble()),
-        DoubleCellValue(r.totalDeduction.toDouble()),
-        DoubleCellValue(r.netSalary.toDouble()),
+        TextCellValue(record.employeeName),
+        TextCellValue(record.department),
+        DoubleCellValue(record.baseSalary.toDouble()),
+        IntCellValue(record.attendanceDays),
+        IntCellValue(record.absenceDays),
+        DoubleCellValue(record.overtimeHours.toDouble()),
+        DoubleCellValue(record.deductionHours.toDouble()),
+        DoubleCellValue(record.totalOvertime.toDouble()),
+        IntCellValue(record.extraDays),
+        DoubleCellValue(record.extraDaysAmount.toDouble()),
+        DoubleCellValue(record.totalDeduction.toDouble()),
+        DoubleCellValue(record.netSalary.toDouble()),
       ]);
     }
+
     sheet.appendRow([
       TextCellValue('الإجمالي'),
       for (var i = 0; i < _headers.length - 2; i++) TextCellValue(''),
@@ -88,9 +93,11 @@ class SalaryExportService {
     ]);
 
     final bytes = excel.save();
-    if (bytes == null) throw Exception('تعذر إنشاء ملف Excel');
+    if (bytes == null) {
+      throw Exception('تعذر إنشاء ملف Excel');
+    }
 
-    await FileSaver.instance.saveFile(
+    await FileSaver.instance.saveAs(
       name: _fileName(year, month),
       bytes: Uint8List.fromList(bytes),
       fileExtension: 'xlsx',
@@ -136,11 +143,15 @@ class SalaryExportService {
         ),
         build: (_) => [
           pw.TableHelper.fromTextArray(
-            headers: _headers,
-            data: _table(records),
+            headers: _headers.reversed.toList(),
+            data: [
+              for (final row in _table(records)) row.reversed.toList(),
+            ],
             headerStyle: pw.TextStyle(font: bold, fontSize: 8),
             cellStyle: const pw.TextStyle(fontSize: 8),
-            headerDecoration: const pw.BoxDecoration(color: PdfColors.grey300),
+            headerDecoration: const pw.BoxDecoration(
+              color: PdfColors.grey300,
+            ),
             cellAlignment: pw.Alignment.center,
             cellPadding: const pw.EdgeInsets.symmetric(
               vertical: 4,
@@ -159,7 +170,7 @@ class SalaryExportService {
       ),
     );
 
-    await FileSaver.instance.saveFile(
+    await FileSaver.instance.saveAs(
       name: _fileName(year, month),
       bytes: await doc.save(),
       fileExtension: 'pdf',

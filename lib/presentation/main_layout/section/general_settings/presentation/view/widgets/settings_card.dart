@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hr_project/core/resources/colors/color_manger.dart';
 
 class SettingsCard extends StatelessWidget {

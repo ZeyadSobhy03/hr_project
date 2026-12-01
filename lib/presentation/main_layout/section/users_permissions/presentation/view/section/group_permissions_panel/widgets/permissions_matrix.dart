@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hr_project/core/resources/colors/color_manger.dart';
 import 'package:hr_project/presentation/main_layout/section/users_permissions/presentation/view/section/group_permissions_panel/widgets/permissions_mobile_view.dart';
 
@@ -65,15 +65,14 @@ class PermissionsMatrix extends StatelessWidget {
             itemBuilder: (context, index) {
               final item = values[index];
               return PermissionsMobileView(
+                key: ValueKey(item.screen),
                 item: item,
-                toggleRow: (index) => _toggleRow(index),
-                toggleCell: (index, action, enabled) =>
-                    _toggleCell(index, action, enabled),
+                onToggleRow: () => _toggleRow(index),
+                onToggleCell: (action, enabled) => _toggleCell(index, action, enabled),
               );
             },
             separatorBuilder: (context, index) => const SizedBox(height: 16),
-          );
-        }
+          );        }
         return _tableView();
       },
     );

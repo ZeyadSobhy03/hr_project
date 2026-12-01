@@ -108,19 +108,22 @@ class AttendanceExportService {
         ),
         build: (_) => [
           pw.TableHelper.fromTextArray(
-            headers: _headers,
-            data: _table(rows),
+            headers: _headers.reversed.toList(),
+            data: [
+              for (final row in _table(rows)) row.reversed.toList(),
+            ],
             headerStyle: pw.TextStyle(font: bold, fontSize: 10),
             cellStyle: const pw.TextStyle(fontSize: 9),
-            headerDecoration: const pw.BoxDecoration(color: PdfColors.grey300),
+            headerDecoration: const pw.BoxDecoration(
+              color: PdfColors.grey300,
+            ),
             cellAlignment: pw.Alignment.center,
             cellPadding: const pw.EdgeInsets.symmetric(
               vertical: 4,
               horizontal: 3,
             ),
           ),
-        ],
-      ),
+        ],      ),
     );
 
     await FileSaver.instance.saveAs(
