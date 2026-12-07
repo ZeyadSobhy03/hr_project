@@ -1,5 +1,5 @@
-import 'dart:io';
-
+import 'package:flutter/foundation.dart'
+    show kIsWeb, defaultTargetPlatform, TargetPlatform;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -55,28 +55,30 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    bool isWindows = Platform.isWindows;
-    debugPrint('isWindows: $isWindows');
+    // Toast only on the native Android and iOS apps, SnackBar everywhere else
+    final bool useSnackBar =
+        kIsWeb ||
+            (defaultTargetPlatform != TargetPlatform.android &&
+                defaultTargetPlatform != TargetPlatform.iOS);
+
     return BlocConsumer<AuthCubit, AuthState>(
       listener: (context, state) {
         if (state is AuthLoginSuccess) {
-          isWindows
+          useSnackBar
               ? CustomSnackBar.show(
-                  context: context,
-
-                  message: 'تم تسجيل الدخول بنجاح',
-
-                  backgroundColor: ColorManger.primary,
-                )
+            context: context,
+            message: 'تم تسجيل الدخول بنجاح',
+            backgroundColor: ColorManger.primary,
+          )
               : _showToast('تم تسجيل الدخول بنجاح');
           Navigator.pushReplacementNamed(context, RouteManger.mainLayoutScreen);
         } else if (state is AuthFailure) {
-          isWindows
+          useSnackBar
               ? CustomSnackBar.show(
-                  context: context,
-                  message: state.message,
-                  backgroundColor: ColorManger.error,
-                )
+            context: context,
+            message: state.message,
+            backgroundColor: ColorManger.error,
+          )
               : _showToast(state.message, isError: true);
         }
       },
@@ -121,7 +123,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             controller: _passwordController,
                             isPassword: true,
                             validator: (value) =>
-                                (value ?? '').passwordValidator,
+                            (value ?? '').passwordValidator,
                           ),
                           const SizedBox(height: 24),
                           CustomButton(
