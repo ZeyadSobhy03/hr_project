@@ -1,40 +1,33 @@
-import 'dart:io';
-
+import 'package:flutter/foundation.dart'
+    show kIsWeb, defaultTargetPlatform, TargetPlatform;
 import 'package:material_ui/material_ui.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:hr_project/core/resources/colors/color_manger.dart';
+import 'package:hr_project/core/resources/widgets/custom_snack_bar.dart';
 
-import '../colors/color_manger.dart';
+void toast(String message, {bool isError = false, BuildContext? context}) {
+  // Toast only on the native Android and iOS apps, SnackBar everywhere else
+  final bool useSnackBar =
+      kIsWeb ||
+          (defaultTargetPlatform != TargetPlatform.android &&
+              defaultTargetPlatform != TargetPlatform.iOS);
 
-void toast(
-  String message, {
-  bool isError = false,
-  required BuildContext context,
-}) {
-  final backgroundColor = isError ? ColorManger.error : ColorManger.primary;
+  final Color color = isError ? ColorManger.error : ColorManger.primary;
 
-  if (Platform.isWindows) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            message,
-            style: TextStyle(color: ColorManger.white, fontSize: 14),
-          ),
-          backgroundColor: backgroundColor,
-          behavior: SnackBarBehavior.floating,
-          duration: const Duration(seconds: 3),
-        ),
-      );
-    return;
+  if (useSnackBar && context != null && context.mounted) {
+    CustomSnackBar.show(
+      context: context,
+      message: message,
+      backgroundColor: color,
+    );
+  } else {
+    Fluttertoast.showToast(
+      msg: message,
+      toastLength: Toast.LENGTH_LONG,
+      gravity: ToastGravity.BOTTOM,
+      backgroundColor: color,
+      textColor: ColorManger.white,
+      fontSize: 14,
+    );
   }
-
-  Fluttertoast.showToast(
-    msg: message,
-    toastLength: Toast.LENGTH_LONG,
-    gravity: ToastGravity.BOTTOM,
-    backgroundColor: backgroundColor,
-    textColor: ColorManger.white,
-    fontSize: 14,
-  );
 }

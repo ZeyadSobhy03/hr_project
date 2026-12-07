@@ -1,5 +1,5 @@
-import 'dart:io';
-
+import 'package:flutter/foundation.dart'
+    show kIsWeb, defaultTargetPlatform, TargetPlatform;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hr_project/core/resources/colors/color_manger.dart';
@@ -32,6 +32,12 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
 
   DailyAttendanceCubit get _cubit => context.read<DailyAttendanceCubit>();
 
+  // Toast only on the native Android and iOS apps, SnackBar everywhere else
+  bool get _useSnackBar =>
+      kIsWeb ||
+          (defaultTargetPlatform != TargetPlatform.android &&
+              defaultTargetPlatform != TargetPlatform.iOS);
+
   @override
   void initState() {
     super.initState();
@@ -45,18 +51,24 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
     super.dispose();
   }
 
+  void _showMessage(String message, {bool isError = false}) {
+    if (_useSnackBar) {
+      CustomSnackBar.show(
+        context: context,
+        message: message,
+        backgroundColor: isError ? ColorManger.error : ColorManger.primary,
+      );
+    } else {
+      AttendanceToastHelper.show(message, isError: isError);
+    }
+  }
+
   Future<void> _export(DailyAttendanceState state, {required bool pdf}) async {
     debugPrint('Exporting ${pdf ? 'PDF' : 'Excel'}...');
     debugPrint(state.notice?.message);
     if (_busy) return;
     if (state.total == 0) {
-      Platform.isWindows
-          ? CustomSnackBar.show(
-        context: context,
-        message: "لا توجد بيانات للتصدير",
-        backgroundColor: ColorManger.error,
-      )
-          : AttendanceToastHelper.show('لا توجد بيانات للتصدير', isError: true);
+      _showMessage('لا توجد بيانات للتصدير', isError: true);
       return;
     }
     setState(() => _busy = true);
@@ -108,23 +120,13 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
     if (ok && mounted) _cubit.markAbsent(r);
   }
 
-
-
   @override
   Widget build(BuildContext context) {
-    bool isWindows = Platform.isWindows;
     return BlocConsumer<DailyAttendanceCubit, DailyAttendanceState>(
       listenWhen: (p, c) => c.notice != null && !identical(p.notice, c.notice),
       listener: (context, state) {
         final n = state.notice!;
-        isWindows
-            ? CustomSnackBar.show(
-          context: context,
-          message: n.message,
-          backgroundColor:
-          n.isError ? ColorManger.error : ColorManger.primary,
-        )
-            : AttendanceToastHelper.show(n.message, isError: n.isError);
+        _showMessage(n.message, isError: n.isError);
       },
       builder: (context, state) {
         return LayoutBuilder(
@@ -140,9 +142,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
                 border: Border.all(color: ColorManger.cardBorder),
               ),
               child: state.forbidden
-                  ? Forbidden(
-                message: 'ليس لديك صلاحية عرض الحضور',
-              )
+                  ? Forbidden(message: 'ليس لديك صلاحية عرض الحضور')
                   : Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
